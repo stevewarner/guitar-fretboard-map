@@ -34,7 +34,6 @@ export function RelatedChordCard({
   return (
     <Link
       href={href}
-      aria-label={`${label}${sublabel ? `, ${sublabel}` : ''}${intervals ? `: ${intervals.map((i) => i.label).join(' ')}` : ''}`}
       className="flex w-[132px] shrink-0 flex-col items-center gap-0.5 rounded-xl bg-surface-raised p-3 text-center hover:bg-surface-sunken hover:no-underline sm:w-36"
     >
       <span className="text-base font-bold">{label}</span>

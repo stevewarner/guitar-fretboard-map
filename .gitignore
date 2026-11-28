@@ -36,6 +36,7 @@ next-env.d.ts
 
 # local docs and audits
 CLAUDE.md
+AGENTS.md
 /docs/
 
 # claude code local settings

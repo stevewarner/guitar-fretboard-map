@@ -109,8 +109,14 @@ export function ScaleViewer({
   );
   const neckTitle = `${scaleName} notes to the ${NECK_FRETS}th fret, root on ${positionPhrase} position highlighted`;
   const neck = (labelTab: (tab: number[][]) => string[][]) => (
-    // Scrolls sideways on a phone rather than shrinking the dots.
-    <div className="overflow-x-auto pb-2 sm:pb-0">
+    // Scrolls sideways on a phone rather than shrinking the dots, so it takes
+    // focus for keyboard scrolling (WCAG 2.1.1).
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={`${scaleName} on the fretboard`}
+      className="overflow-x-auto pb-2 sm:pb-0"
+    >
       <NeckChart
         numFrets={NECK_FRETS}
         layers={[

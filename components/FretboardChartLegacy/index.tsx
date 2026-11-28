@@ -20,6 +20,9 @@ type Props = {
   styles?: string;
   title?: string;
   id?: string;
+  // Purely decorative chart (the homepage hero): hidden from assistive tech,
+  // scroll container included.
+  'aria-hidden'?: boolean | 'true' | 'false';
   children?: React.ReactNode;
 };
 
@@ -33,6 +36,7 @@ const Fretboard = ({
   styles = '',
   title = '',
   id,
+  'aria-hidden': ariaHidden,
 }: Props) => {
   const base = useContext(FretboardContext);
   const titleId = useId();
@@ -58,7 +62,11 @@ const Fretboard = ({
 
   return (
     <FretboardContext.Provider value={state}>
-      <div className={`max-w-full overflow-x-scroll ${styles}`} tabIndex={-1}>
+      <div
+        className={`max-w-full overflow-x-scroll ${styles}`}
+        tabIndex={-1}
+        aria-hidden={ariaHidden}
+      >
         <svg
           id={id}
           role="img"

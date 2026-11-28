@@ -60,8 +60,14 @@ export function ChordNeck({
   const title = `${displayName} chord tones to the ${numFrets}th fret, ${shapeDescription} shape highlighted`;
 
   const chart = (labelByPc: Record<number, string>) => (
-    // Scrolls sideways on a phone rather than shrinking the dots.
-    <div className="overflow-x-auto pb-2 sm:pb-0">
+    // Scrolls sideways on a phone rather than shrinking the dots, so it takes
+    // focus for keyboard scrolling (WCAG 2.1.1).
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={`${displayName} on the fretboard`}
+      className="overflow-x-auto pb-2 sm:pb-0"
+    >
       <NeckChart
         numFrets={numFrets}
         layers={layers(labelByPc)}

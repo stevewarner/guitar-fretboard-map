@@ -35,17 +35,23 @@ export const Fretboard = ({
 }: FretboardProps & SVGProps<SVGSVGElement>) => {
   const titleId = useId();
   const descId = useId();
+  // A diagram inside a link card is hidden, the card's own text naming it.
+  // Chrome still reads a hidden SVG's <title> into the link's name ("A7
+  // Dominant 7th 1 3 5 b7 A7"), so a hidden diagram renders no title at all.
+  const hidden = rest['aria-hidden'] === true || rest['aria-hidden'] === 'true';
 
   return (
     <svg
       strokeWidth={stroke}
       viewBox={`0 0 ${svgDimension} ${topSpace * (numFrets + 2)}`}
-      role="img"
-      aria-labelledby={description ? `${titleId} ${descId}` : titleId}
+      role={hidden ? undefined : 'img'}
+      aria-labelledby={
+        hidden ? undefined : description ? `${titleId} ${descId}` : titleId
+      }
       {...rest}
     >
-      <title id={titleId}>{title}</title>
-      {description && <desc id={descId}>{description}</desc>}
+      {!hidden && <title id={titleId}>{title}</title>}
+      {!hidden && description && <desc id={descId}>{description}</desc>}
 
       {/* strings */}
       {[...Array(numStrings)].map((_, index) => (

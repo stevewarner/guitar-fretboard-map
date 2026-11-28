@@ -127,14 +127,20 @@ export function CompatibleScales({
             <Link
               key={`${opt.systemSlug}-${opt.modeSlug}`}
               href={`/scale/${opt.systemSlug}/${opt.modeSlug}?root=${encodeURIComponent(scaleRoot)}`}
-              aria-label={`${name}, ${system}: ${labels.join(' ')}. Adds ${added.join(', ')}.${leftOut.length > 0 ? ` Leaves out the ${leftOut.join(', ')}.` : ''}`}
               className={`${ROW} border-t border-line hover:bg-surface-raised hover:no-underline`}
             >
               <span
                 className={`${NAME_COLUMN} flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-0`}
               >
                 <span className="text-sm font-semibold">{name}</span>
+                <span className="sr-only">, </span>
                 <span className="text-xs text-fg-secondary">{system}</span>
+              </span>
+              {/* The grid below is visual only; this is what it says. Hidden
+                  text, not an aria-label, so the link's name still starts with
+                  the visible scale name (WCAG 2.5.3). */}
+              <span className="sr-only">
+                {`: ${labels.join(' ')}. Adds ${added.join(', ')}.${leftOut.length > 0 ? ` Leaves out the ${leftOut.join(', ')}.` : ''}`}
               </span>
               <span className={GRID} aria-hidden="true">
                 {SEMITONES.map((pc) => {
