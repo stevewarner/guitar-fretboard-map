@@ -38,10 +38,9 @@ function parseTab(raw: (number | null)[]): (number | 'x')[] {
 
 // All reads here go against chord_qualities / chord_shapes / open_chords.
 // In practice these only change via direct SQL (bulk seed scripts, manual
-// edits) — createNewChordShape (app/chord/actions.ts) calls
-// updateTag('chord-data') for the rare in-app write, but that's not the
-// primary freshness mechanism. A long revalidate is: it means a direct SQL
-// edit surfaces on its own within a month with no manual step required.
+// edits), so a long revalidate is the freshness mechanism: a direct SQL edit
+// surfaces on its own within a month, or immediately after
+// `vercel cache invalidate --tag chord-data` (docs/CHORD_DATA_RUNBOOK.md).
 const CHORD_DATA_TAGS = ['chord-data'];
 const CHORD_DATA_REVALIDATE = 60 * 60 * 24 * 30; // 30 days
 

@@ -103,12 +103,13 @@ export default async function ScaleModePage({ params, searchParams }: Props) {
   if (!parentIntervals) notFound();
   const modeIntervals = getModeIntervals(parentIntervals, modeData.degree);
   const scaleIntervalLabels = spellScaleIntervals(modeIntervals);
-  const quality =
-    modeIntervals.includes(4) && !modeIntervals.includes(3)
-      ? 'Major'
-      : modeIntervals.includes(3)
-        ? 'Minor'
-        : null;
+  // From the 3rd degree as spelled, not the semitones present: Lydian #2 has
+  // 3 semitones too, but as a #2 beside its natural 3, so it's Major.
+  const quality = scaleIntervalLabels.includes('3')
+    ? 'Major'
+    : scaleIntervalLabels.includes('b3')
+      ? 'Minor'
+      : null;
 
   const rootNote = parseRootNote(sp.root);
   const rootPc = parseNote(rootNote).pc;
