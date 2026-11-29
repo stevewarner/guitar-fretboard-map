@@ -1,5 +1,6 @@
 'use server';
 import { query } from '@/app/utils/db';
+import { MAX_MESSAGE_LENGTH, isHoneypotFilled } from '@/app/utils/validation';
 
 type Sentiment = 'positive' | 'negative';
 
@@ -15,14 +16,17 @@ export async function submitFeedback(
   const message = (formData.get('description') as string) || '';
   const sentiment = formData.get('sentiment') as Sentiment | null;
 
+  if (isHoneypotFilled(formData))
+    return { success: true, message: 'Thanks for your feedback!' };
+
   if (!sentiment || !['positive', 'negative'].includes(sentiment))
     return { success: false, message: 'Please select a sentiment.' };
   if (!message?.trim())
     return { success: false, message: 'Please enter your feedback.' };
-  if (message.trim().length > 2000)
+  if (message.trim().length > MAX_MESSAGE_LENGTH)
     return {
       success: false,
-      message: 'Message is too long (max 2000 characters).',
+      message: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters).`,
     };
 
   try {

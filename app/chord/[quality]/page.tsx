@@ -935,8 +935,6 @@ export default async function ChordQualityPage({
                           {shapes.length === 0 && (
                             <LogMissingChordVisit
                               qualitySymbol={qualityMeta.symbol}
-                              qualityFullName={qualityMeta.full_name}
-                              intervals={qualityMeta.intervals}
                             />
                           )}
                         </div>

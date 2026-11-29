@@ -3,6 +3,7 @@ import { useActionState, useId } from 'react';
 import { Button } from '@/components/Button';
 import { SentimentInput } from '@/components/SentimentInput';
 import { TextArea } from '@/components/TextArea';
+import { HoneypotField } from '@/components/HoneypotField';
 import CheckCircleIcon from '@/svgs/check-circle.svg';
 import InfoCircleIcon from '@/svgs/info-circle.svg';
 
@@ -72,6 +73,8 @@ export const SentimentFeedbackForm = ({
         maxLength={descriptionMaxLength}
         required={descriptionRequired}
       />
+
+      <HoneypotField />
 
       <Button
         type="submit"

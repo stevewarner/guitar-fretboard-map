@@ -4,22 +4,16 @@ import { logMissingChordVisit } from '@/app/chord/actions';
 
 interface Props {
   qualitySymbol: string;
-  qualityFullName: string;
-  intervals: number[];
 }
 
-export function LogMissingChordVisit({
-  qualitySymbol,
-  qualityFullName,
-  intervals,
-}: Props) {
+export function LogMissingChordVisit({ qualitySymbol }: Props) {
   const logged = useRef(false);
 
   useEffect(() => {
     if (logged.current) return;
     logged.current = true;
-    logMissingChordVisit(qualitySymbol, qualityFullName, intervals);
-  }, [qualitySymbol, qualityFullName, intervals]);
+    logMissingChordVisit(qualitySymbol);
+  }, [qualitySymbol]);
 
   return null;
 }

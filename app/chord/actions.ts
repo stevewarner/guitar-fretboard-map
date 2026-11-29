@@ -1,6 +1,15 @@
 'use server';
 import { query } from '@/app/utils/db';
-import { TAB_PATTERN } from '@/app/utils/validation';
+import {
+  MAX_CHORD_NAME_LENGTH,
+  MAX_MESSAGE_LENGTH,
+  TAB_PATTERN,
+  isHoneypotFilled,
+} from '@/app/utils/validation';
+import {
+  getQualityBySymbol,
+  getShapesBySymbol,
+} from '@/modules/chordv2/db/queries';
 
 export async function submitChordFeedback(
   shapeId: number,
@@ -10,12 +19,21 @@ export async function submitChordFeedback(
   if (!Number.isFinite(shapeId) || shapeId <= 0) {
     return { success: false, message: 'Invalid shape' };
   }
+  if (isHoneypotFilled(formData)) {
+    return { success: true, message: 'Thank you for the feedback!' };
+  }
   const sentiment = formData.get('sentiment') as string | null;
   if (sentiment !== 'positive' && sentiment !== 'negative') {
     return { success: false, message: 'Please select a sentiment.' };
   }
   const description =
     (formData.get('description') as string | null)?.trim() || null;
+  if (description && description.length > MAX_MESSAGE_LENGTH) {
+    return {
+      success: false,
+      message: `Notes are too long (max ${MAX_MESSAGE_LENGTH} characters).`,
+    };
+  }
   try {
     await query(
       `INSERT INTO chord_feedback (chord_shape_id, sentiment, description) VALUES ($1, $2, $3)`,
@@ -38,6 +56,15 @@ export async function submitChordRequest(
     (formData.get('chordName') as string | null)?.trim() || null;
   const tab = (formData.get('tab') as string | null)?.trim() || '';
 
+  if (isHoneypotFilled(formData)) {
+    return { success: true, message: 'Request submitted — thank you!' };
+  }
+  if (chordName && chordName.length > MAX_CHORD_NAME_LENGTH) {
+    return {
+      success: false,
+      message: `Chord name is too long (max ${MAX_CHORD_NAME_LENGTH} characters).`,
+    };
+  }
   if (!tab || !TAB_PATTERN.test(tab)) {
     return {
       success: false,
@@ -65,18 +92,26 @@ export async function submitChordRequest(
 // quality_symbol so repeat visits increment visit_count instead of piling up
 // duplicate rows. Fire-and-forget from the client; failures are swallowed
 // since this is best-effort telemetry, not a user-facing action.
+//
+// Takes only the symbol, and logs it only if it's a real quality that truly
+// has no shapes, with the name/intervals read from the database: anyone can
+// call a server action, so trusting client-sent values would let a script
+// fill chord_requests with made-up rows. This caps it at one row per quality.
 export async function logMissingChordVisit(
   qualitySymbol: string,
-  qualityFullName: string,
-  intervals: number[],
 ): Promise<void> {
   try {
+    if (typeof qualitySymbol !== 'string' || qualitySymbol.length > 30) return;
+    const quality = await getQualityBySymbol(qualitySymbol);
+    if (!quality) return;
+    if ((await getShapesBySymbol(quality.symbol)).length > 0) return;
+
     await query(
       `INSERT INTO chord_requests (chord_name, source, quality_symbol, intervals, visit_count)
        VALUES ($1, 'auto', $2, $3, 1)
        ON CONFLICT (quality_symbol) WHERE source = 'auto'
        DO UPDATE SET visit_count = chord_requests.visit_count + 1`,
-      [qualityFullName, qualitySymbol, intervals],
+      [quality.full_name, quality.symbol, quality.intervals],
     );
   } catch (e) {
     console.error('Error logging missing chord visit:', e);

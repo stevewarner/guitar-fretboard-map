@@ -5,7 +5,8 @@ import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import Link from 'next/link';
 import { submitChordRequest } from '@/app/chord/actions';
-import { TAB_PATTERN } from '@/app/utils/validation';
+import { MAX_CHORD_NAME_LENGTH, TAB_PATTERN } from '@/app/utils/validation';
+import { HoneypotField } from '@/components/HoneypotField';
 
 const initialState = { success: false, message: '' };
 
@@ -82,6 +83,7 @@ export const RequestChordModal = () => {
                 placeholder="e.g. Cmaj7, G7sus4"
                 value={chordName}
                 onChange={(e) => setChordName(e.target.value)}
+                maxLength={MAX_CHORD_NAME_LENGTH}
                 required
               />
             </div>
@@ -123,6 +125,7 @@ export const RequestChordModal = () => {
               {formState.message}
             </p>
           )}
+          <HoneypotField />
           <Button type="submit" isLoading={isPending}>
             Submit chord
           </Button>
