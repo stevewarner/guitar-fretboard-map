@@ -1,4 +1,4 @@
-import { sql } from '@vercel/postgres';
+import { query } from '@/app/utils/db';
 import { unstable_cache } from 'next/cache';
 
 export type DbChordQuality = {
@@ -46,7 +46,7 @@ const CHORD_DATA_REVALIDATE = 60 * 60 * 24 * 30; // 30 days
 
 export const getQualityBySymbol = unstable_cache(
   async (symbol: string): Promise<DbChordQuality | null> => {
-    const { rows } = await sql.query<DbChordQuality>(
+    const rows = await query<DbChordQuality>(
       `SELECT id, symbol, full_name, intervals, degrees, category, interval_overrides, aliases
        FROM chord_qualities WHERE symbol = $1`,
       [symbol],
@@ -59,7 +59,7 @@ export const getQualityBySymbol = unstable_cache(
 
 export const getAllQualities = unstable_cache(
   async (): Promise<DbChordQuality[]> => {
-    const { rows } = await sql.query<DbChordQuality>(
+    const rows = await query<DbChordQuality>(
       `SELECT id, symbol, full_name, intervals, degrees, category, interval_overrides, aliases
        FROM chord_qualities ORDER BY id`,
     );
@@ -71,7 +71,7 @@ export const getAllQualities = unstable_cache(
 
 export const getShapesBySymbol = unstable_cache(
   async (symbol: string): Promise<DbChordShape[]> => {
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `SELECT cs.id, cs.quality_id, cq.symbol AS quality_symbol, cq.full_name AS quality_full_name,
@@ -92,7 +92,7 @@ export const getShapesBySymbol = unstable_cache(
 // all keyed by bass_string. Ordered base-first.
 export const getInversionShapes = unstable_cache(
   async (symbol: string, bassString: number): Promise<DbChordShape[]> => {
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `SELECT cs.id, cs.quality_id, cq.symbol AS quality_symbol, cq.full_name AS quality_full_name,
@@ -128,7 +128,7 @@ export const getCanonicalShapePerQuality = unstable_cache(
     preferRootFinger: number,
     rootPc?: number,
   ): Promise<DbChordShape[]> => {
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `WITH shape_open AS (
@@ -195,7 +195,7 @@ export const getShapesAtPosition = unstable_cache(
     rootFinger: number | null,
     rootPc: number,
   ): Promise<DbChordShape[]> => {
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `WITH shape_open AS (
@@ -249,7 +249,7 @@ export const getShapesAtPosition = unstable_cache(
 // from the root note rather than requiring a matching string/position pick.
 export const getFixedInversionsForRoot = unstable_cache(
   async (symbol: string, rootPc: number): Promise<DbChordShape[]> => {
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `SELECT cs.id, cs.quality_id, cq.symbol AS quality_symbol, cq.full_name AS quality_full_name,
@@ -285,7 +285,7 @@ export const getFixedInversionsForRoot = unstable_cache(
 //     1 shape at that same root (they're different positions entirely).
 export const getAvailableFingersForRoot = unstable_cache(
   async (rootString: number, rootPc: number): Promise<number[]> => {
-    const { rows } = await sql.query<{ root_finger: number }>(
+    const rows = await query<{ root_finger: number }>(
       `WITH shape_open AS (
          SELECT chord_shape_id, array_agg(root_pc) AS open_roots
          FROM open_chords GROUP BY chord_shape_id
@@ -333,7 +333,7 @@ const getOpenRootsRows = unstable_cache(
     shapeIds: number[],
   ): Promise<{ chord_shape_id: number; root_pc: number }[]> => {
     if (shapeIds.length === 0) return [];
-    const { rows } = await sql.query<{
+    const rows = await query<{
       chord_shape_id: number;
       root_pc: number;
     }>(
@@ -365,7 +365,7 @@ export async function getOpenRootsByShapeId(
 // stretch shapes exist there, rather than hardcoding the label either way.
 export const getFingerZeroHasStretchShapes = unstable_cache(
   async (rootString: number): Promise<boolean> => {
-    const { rows } = await sql.query<{ exists: boolean }>(
+    const rows = await query<{ exists: boolean }>(
       `SELECT EXISTS(
          SELECT 1 FROM chord_shapes
          WHERE root_string = $1 AND root_finger = 0 AND moveable = true
@@ -385,7 +385,7 @@ export const getFingerZeroHasStretchShapes = unstable_cache(
 // coincidence without being open at any other root it's played at.
 export const isOpenChord = unstable_cache(
   async (chordShapeId: number, rootPc: number): Promise<boolean> => {
-    const { rows } = await sql.query<{ exists: boolean }>(
+    const rows = await query<{ exists: boolean }>(
       `SELECT EXISTS(
          SELECT 1 FROM open_chords WHERE chord_shape_id = $1 AND root_pc = $2
        )`,
@@ -406,7 +406,7 @@ export type OpenChordShape = DbChordShape & { open_root_pc: number };
 // transposed into one currently-selected key.
 export const getAllOpenChordShapes = unstable_cache(
   async (): Promise<OpenChordShape[]> => {
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<OpenChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `SELECT cs.id, cs.quality_id, cq.symbol AS quality_symbol, cq.full_name AS quality_full_name,
@@ -431,7 +431,7 @@ export const getAllOpenChordShapes = unstable_cache(
 // needed: a fixed inversion's own root_pc already is its root.
 export const getAllSlashChordShapes = unstable_cache(
   async (): Promise<DbChordShape[]> => {
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `SELECT cs.id, cs.quality_id, cq.symbol AS quality_symbol, cq.full_name AS quality_full_name,
@@ -451,7 +451,7 @@ export const getAllSlashChordShapes = unstable_cache(
 export const getShapesBySymbols = unstable_cache(
   async (symbols: string[], rootStrings: number[]): Promise<DbChordShape[]> => {
     if (symbols.length === 0) return [];
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `SELECT cs.id, cs.quality_id, cq.symbol AS quality_symbol, cq.full_name AS quality_full_name,
@@ -472,7 +472,7 @@ export const getShapesBySymbols = unstable_cache(
 export const getInversionShapesBySymbols = unstable_cache(
   async (symbols: string[], bassString: number): Promise<DbChordShape[]> => {
     if (symbols.length === 0) return [];
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `SELECT cs.id, cs.quality_id, cq.symbol AS quality_symbol, cq.full_name AS quality_full_name,
@@ -493,7 +493,7 @@ export const getInversionShapesBySymbols = unstable_cache(
 export const getNonMoveableShapesByRootPcs = unstable_cache(
   async (rootPcs: number[]): Promise<DbChordShape[]> => {
     if (rootPcs.length === 0) return [];
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `SELECT cs.id, cs.quality_id, cq.symbol AS quality_symbol, cq.full_name AS quality_full_name,
@@ -513,7 +513,7 @@ export const getNonMoveableShapesByRootPcs = unstable_cache(
 export const getShapesForRelated = unstable_cache(
   async (qualityIds: number[], rootString: number): Promise<DbChordShape[]> => {
     if (qualityIds.length === 0) return [];
-    const { rows } = await sql.query<
+    const rows = await query<
       Omit<DbChordShape, 'tab_relative'> & { tab_relative: (number | null)[] }
     >(
       `SELECT cs.id, cs.quality_id, cq.symbol AS quality_symbol, cq.full_name AS quality_full_name,
