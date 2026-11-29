@@ -1,5 +1,5 @@
 'use server';
-import { sql } from '@vercel/postgres';
+import { query } from '@/app/utils/db';
 import { TAB_PATTERN } from '@/app/utils/validation';
 
 export async function submitChordFeedback(
@@ -17,7 +17,7 @@ export async function submitChordFeedback(
   const description =
     (formData.get('description') as string | null)?.trim() || null;
   try {
-    await sql.query(
+    await query(
       `INSERT INTO chord_feedback (chord_shape_id, sentiment, description) VALUES ($1, $2, $3)`,
       [shapeId, sentiment, description],
     );
@@ -47,7 +47,7 @@ export async function submitChordRequest(
   }
 
   try {
-    await sql.query(
+    await query(
       `INSERT INTO chord_requests (chord_name, tab) VALUES ($1, $2)`,
       [chordName, tab],
     );
@@ -71,7 +71,7 @@ export async function logMissingChordVisit(
   intervals: number[],
 ): Promise<void> {
   try {
-    await sql.query(
+    await query(
       `INSERT INTO chord_requests (chord_name, source, quality_symbol, intervals, visit_count)
        VALUES ($1, 'auto', $2, $3, 1)
        ON CONFLICT (quality_symbol) WHERE source = 'auto'

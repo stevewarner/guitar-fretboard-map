@@ -1,5 +1,5 @@
 'use server';
-import { sql } from '@vercel/postgres';
+import { query } from '@/app/utils/db';
 
 type Sentiment = 'positive' | 'negative';
 
@@ -26,10 +26,10 @@ export async function submitFeedback(
     };
 
   try {
-    await sql.query(
-      'INSERT INTO feedback (message, sentiment) VALUES ($1, $2)',
-      [message.trim(), sentiment || null],
-    );
+    await query('INSERT INTO feedback (message, sentiment) VALUES ($1, $2)', [
+      message.trim(),
+      sentiment || null,
+    ]);
     return { success: true, message: 'Thanks for your feedback!' };
   } catch (e) {
     // eslint-disable-next-line no-console
