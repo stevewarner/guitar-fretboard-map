@@ -17,8 +17,19 @@ const QUALITY = 'maj7';
 const DEFAULT_ROOT = 'G';
 // (rootString, rootFinger) pairs to show — same chord, five places on the
 // neck.
-const POSITIONS: { label: string; rootString: number; rootFinger: number }[] = [
-  { label: '6th String, 4th Finger', rootString: 6, rootFinger: 4 },
+const POSITIONS: Omit<PositionSpec, 'tab'>[] = [
+  {
+    label: '6th String, 4th Finger',
+    rootString: 6,
+    rootFinger: 4,
+    note: {
+      text: 'common to just play the highest 4 strings as an',
+      linkText: 'inversion',
+      string: 4,
+      position: 1,
+      inversion: 2,
+    },
+  },
   { label: '4th String, 4th Finger', rootString: 4, rootFinger: 4 },
   { label: '4th String, 1st Finger', rootString: 4, rootFinger: 1 },
   { label: '5th String, 4th Finger', rootString: 5, rootFinger: 4 },

@@ -11,6 +11,15 @@ export interface PositionSpec {
   rootString: number;
   rootFinger: number;
   tab: (number | 'x')[];
+  // Shown beside this position's FullNeckOverlay legend entry, linking to the
+  // same chord in the currently selected root.
+  note?: {
+    text: string;
+    linkText: string;
+    string: number;
+    position: number;
+    inversion: number;
+  };
 }
 
 interface ChordPositionsExplorerProps {

@@ -9,6 +9,9 @@ export interface SpotlightShape {
   label: string;
   tab: number[][];
   intervals: (string | number)[][];
+  // Rendered after the legend button, not inside it — a button can't hold
+  // interactive content like links.
+  note?: ReactNode;
 }
 
 interface SpotlightOverlayProps {
@@ -103,11 +106,14 @@ export function SpotlightOverlay({
             })}
           </Fretboard>
         </div>
-        <ul className="flex flex-col gap-2">
+        <ul className="flex min-w-48 flex-1 flex-col gap-2">
           {shapes.map((shape, i) => {
             const isSpotlit = i === spotlight;
             return (
-              <li key={shape.label}>
+              <li
+                key={shape.label}
+                className="flex flex-wrap items-center gap-x-2"
+              >
                 <button
                   type="button"
                   onClick={() =>
@@ -127,6 +133,11 @@ export function SpotlightOverlay({
                   />
                   {shape.label}
                 </button>
+                {shape.note && (
+                  <span className="text-sm text-fg-secondary">
+                    {shape.note}
+                  </span>
+                )}
               </li>
             );
           })}

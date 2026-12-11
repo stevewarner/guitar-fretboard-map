@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import Link from 'next/link';
 import { NOTE_TO_PC } from '@/app/utils/constants';
 import { transposeShape } from '@/modules/chordv2/utils/transposeShape';
 import { SpotlightOverlay, type SpotlightShape } from './SpotlightOverlay';
@@ -22,6 +23,8 @@ const FRETBOARD_NUM_FRETS = 15;
 // the neck, not just take it on faith.
 function buildShapeLayer(
   position: PositionSpec,
+  quality: string,
+  root: string,
   rootPc: number,
   includeRepeat: boolean,
 ): SpotlightShape | null {
@@ -33,12 +36,29 @@ function buildShapeLayer(
   );
   if (!transposed) return null;
 
-  return buildSpotlightShape(
+  const shape = buildSpotlightShape(
     transposed.tab,
     rootPc,
     position.label,
     includeRepeat,
   );
+  const { note } = position;
+  if (!note) return shape;
+  return {
+    ...shape,
+    note: (
+      <>
+        ({note.text}{' '}
+        <Link
+          href={`/chord/${encodeURIComponent(quality)}?root=${encodeURIComponent(root)}&string=${note.string}&position=${note.position}&inversion=${note.inversion}`}
+          className="underline"
+        >
+          {note.linkText}
+        </Link>
+        )
+      </>
+    ),
+  };
 }
 
 // Every position lands on one shared fretboard — the same shapes as
@@ -55,9 +75,11 @@ export function FullNeckOverlay({
   const shapes = useMemo(
     () =>
       positions
-        .map((position, i) => buildShapeLayer(position, rootPc, i === 0))
+        .map((position, i) =>
+          buildShapeLayer(position, quality, root, rootPc, i === 0),
+        )
         .filter((shape): shape is SpotlightShape => shape !== null),
-    [positions, rootPc],
+    [positions, quality, root, rootPc],
   );
 
   return (
