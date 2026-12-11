@@ -69,6 +69,10 @@ import { Inversions } from '@/modules/chordv2/Inversions';
 import { ChordNeck } from '@/modules/chordv2/ChordNeck';
 import { LogMissingChordVisit } from '@/modules/chordv2/LogMissingChordVisit';
 import { chordRootName } from '@/modules/chordv2/utils/chordRootName';
+import {
+  isShapeValidAtRoot as shapeValidAtRoot,
+  shapeAtPosition,
+} from '@/modules/chordv2/utils/shapeAtPosition';
 import { splitCompoundChordSymbol } from '@/modules/chordv2/utils/compoundChordSymbol';
 import {
   getQualityBySymbol,
@@ -374,41 +378,14 @@ export default async function ChordQualityPage({
     );
   }
 
-  // A moveable shape is valid at a given root unless it's root-restricted:
-  //   - it has its own open_chords entries → valid ONLY at those roots (an
-  //     alternate fingering that only makes sense open, e.g. finger=1 here).
-  //   - it has none, but a MOVEABLE sibling at the SAME finger claims this
-  //     root via open_chords → excluded, so the two fingerings don't both
-  //     show up as selectable positions at the same root/finger. Scoped to
-  //     the same finger (not just the same string) because a shape claiming
-  //     a root at, say, finger 3 has nothing to do with an unrelated finger 1
-  //     shape — they're different positions entirely, and one ringing open
-  //     at this root must not blind-exclude the other. A FIXED sibling's
-  //     open_chords claim (e.g. a curated "open Cmaj7" shape at finger=3)
-  //     must not exclude the generic moveable shapes on other fingers either
-  //     — it only ever applies at its own root anyway — matching the
-  //     `WHERE cs.moveable = true` restriction on the sibling_claims CTE in
-  //     getShapesAtPosition/getCanonicalShapePerQuality/getAvailableFingersForRoot.
+  // Which shapes are valid at this root: see modules/chordv2/utils/shapeAtPosition.ts.
   const openRootsByShapeId = await getOpenRootsByShapeId(
     shapes.map((s) => s.id),
   );
   const isShapeValidAtRoot = (
     s: (typeof shapes)[number],
     targetRootPc: number,
-  ): boolean => {
-    if (!s.moveable) return s.root_pc === null || s.root_pc === targetRootPc;
-    const ownOpenRoots = openRootsByShapeId.get(s.id);
-    if (ownOpenRoots && ownOpenRoots.length > 0)
-      return ownOpenRoots.includes(targetRootPc);
-    return !shapes.some(
-      (sib) =>
-        sib.moveable &&
-        sib.quality_id === s.quality_id &&
-        sib.root_string === s.root_string &&
-        sib.root_finger === s.root_finger &&
-        (openRootsByShapeId.get(sib.id) ?? []).includes(targetRootPc),
-    );
-  };
+  ): boolean => shapeValidAtRoot(s, targetRootPc, shapes, openRootsByShapeId);
 
   // parsePosition always resolves a *string*, defaulting to 6 whenever the
   // caller didn't explicitly request one - but a quality can easily have no
@@ -550,20 +527,9 @@ export default async function ChordQualityPage({
       : null;
 
   const findRootPositionShape = (pos: ScalePosition) =>
-    shapes.find(
-      (s) =>
-        s.root_string === pos.rootString &&
-        s.root_finger === pos.rootFinger &&
-        !s.moveable &&
-        s.root_pc === rootPc,
-    ) ??
-    shapes.find(
-      (s) =>
-        s.root_string === pos.rootString &&
-        s.root_finger === pos.rootFinger &&
-        s.moveable,
-    ) ??
-    null;
+    shapeAtPosition(shapes, pos.rootString, pos.rootFinger, rootPc, (s) =>
+      isShapeValidAtRoot(s, rootPc),
+    );
 
   let matchingShape: (typeof shapes)[number] | null = null;
   let transposed: TransposedShape | null = null;

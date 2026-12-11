@@ -251,6 +251,7 @@ export default async function ScaleModePage({ params, searchParams }: Props) {
             rootPc={rootPc}
             modeIntervals={modeIntervals}
             tonicNote={rootNote}
+            position={position}
           />
         </PageSection>
       )}
