@@ -31,6 +31,11 @@ interface PositionControlsProps {
   // When true, each control offers an "Any" option (empty = no filter). Used by
   // the chord list to browse all qualities until a position is chosen.
   allowAny?: boolean;
+  // The inversion on screen (0 = root position), on a chord page. Position
+  // then means the bass string/finger, a String change keeps the inversion
+  // and finger, a Position change drops it, and a URL inversion that didn't
+  // resolve is removed so the URL matches what's shown.
+  inversion?: number;
 }
 
 export function PositionControls({
@@ -41,6 +46,7 @@ export function PositionControls({
   disabledFingers,
   fingerZeroLabel,
   allowAny,
+  inversion,
 }: PositionControlsProps) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -58,7 +64,16 @@ export function PositionControls({
     replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
-  const validFingers = getValidFingersForString(position.rootString, rootPc);
+  const geometricFingers = getValidFingersForString(
+    position.rootString,
+    rootPc,
+  );
+  // An inversion's bass finger can fall outside the root's geometry (e.g. an
+  // open slash chord's finger 0), so it's added rather than left unselectable.
+  const validFingers =
+    allowAny || geometricFingers.includes(position.rootFinger)
+      ? geometricFingers
+      : [...geometricFingers, position.rootFinger].sort((a, b) => a - b);
 
   // In allowAny mode the selects mirror the raw params so an absent param shows
   // as "Any" rather than the resolved default.
@@ -66,20 +81,30 @@ export function PositionControls({
   const rawString = searchParams?.get('string') ?? '';
   const rawPosition = searchParams?.get('position') ?? '';
 
-  // Intentionally scoped to position.rootFinger only — this syncs the URL to
-  // a recomputed effective finger (e.g. after a fallback elsewhere resolves
-  // an invalid one). Including searchParams/updateParams would refire on
-  // every navigation, including the one this effect itself causes, and risk
-  // a loop; allowAny is read once per render via the early return, not
-  // something this effect needs to react to.
+  // Intentionally scoped to position.rootFinger and inversion only — this
+  // syncs the URL to a recomputed effective finger or inversion (e.g. after a
+  // fallback elsewhere resolves an invalid one). Including
+  // searchParams/updateParams would refire on every navigation, including the
+  // one this effect itself causes, and risk a loop; allowAny is read once per
+  // render via the early return, not something this effect needs to react to.
   useEffect(() => {
     if (allowAny) return;
+    const changes: Record<string, string | null> = {};
     const urlPosition = searchParams?.get('position');
     if (urlPosition !== null && urlPosition !== String(position.rootFinger)) {
-      updateParams({ position: String(position.rootFinger) });
+      changes.position = String(position.rootFinger);
     }
+    const urlInversion = searchParams?.get('inversion');
+    if (
+      inversion !== undefined &&
+      urlInversion !== null &&
+      urlInversion !== String(inversion)
+    ) {
+      changes.inversion = inversion > 0 ? String(inversion) : null;
+    }
+    if (Object.keys(changes).length > 0) updateParams(changes);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [position.rootFinger]);
+  }, [position.rootFinger, inversion]);
 
   return (
     <fieldset className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-0 p-0">
@@ -111,7 +136,10 @@ export function PositionControls({
           id="string-select"
           value={allowAny ? rawString : position.rootString}
           onChange={(e) =>
-            updateParams({ string: e.target.value || null, position: null })
+            updateParams({
+              string: e.target.value || null,
+              ...(inversion ? {} : { position: null }),
+            })
           }
           aria-describedby={liveUpdateHintId}
         >
@@ -131,7 +159,9 @@ export function PositionControls({
         <PillSelect
           id="position-select"
           value={allowAny ? rawPosition : position.rootFinger}
-          onChange={(e) => updateParams({ position: e.target.value || null })}
+          onChange={(e) =>
+            updateParams({ position: e.target.value || null, inversion: null })
+          }
           disabled={allowAny && !rawString}
           aria-describedby={
             allowAny && !rawString

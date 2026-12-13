@@ -148,19 +148,28 @@ function buildChordDisplayNames(
 // diagram (components/Tags) is already real, crawlable anchor text, so
 // restating it here would just be a 2nd copy of the same fact with no new
 // SEO/readability value, not a new one worth its own sentence.
+// For an inversion, anchorString/Finger/Pc are its bass note's, not the root's.
 function buildHowToPlayText(
-  rootString: number,
-  rootFinger: number,
-  rootPc: number,
+  anchorString: number,
+  anchorFinger: number,
+  anchorPc: number,
   fingerZeroLabel: 'open' | 'stretch',
   bassNote: string | null,
   omittedDegrees: string[],
 ): string {
-  const finger = fingerLabel(rootFinger, rootString, rootPc, fingerZeroLabel);
+  const finger = fingerLabel(
+    anchorFinger,
+    anchorString,
+    anchorPc,
+    fingerZeroLabel,
+  );
   const playedClause =
     finger === 'open' ? 'played open' : `played with ${finger}`;
-  const facts = [`Root on ${STRING_LABELS[rootString]}, ${playedClause}`];
-  if (bassNote) facts.push(`${bassNote} in the bass`);
+  const facts = [
+    bassNote
+      ? `${bassNote} in the bass on ${STRING_LABELS[anchorString]}, ${playedClause}`
+      : `Root on ${STRING_LABELS[anchorString]}, ${playedClause}`,
+  ];
   const omittedNames = omittedDegrees.map((d) => DEGREE_FULL_NAMES[d] ?? d);
   if (omittedNames.length > 0) facts.push(`no ${joinWithAnd(omittedNames)}`);
   return `${facts.join(', ')}.`;
@@ -207,12 +216,13 @@ function buildChordSvgDescription(
   tab: string,
   notes: string[],
   degreeLabels: string[],
-  rootNote: string,
-  rootString: number,
+  // "Root C" or, for an inversion, "Bass E".
+  anchorNote: string,
+  anchorString: number,
   isOpen: boolean,
 ): string {
   const positionClause = isOpen ? 'Open-position ' : '';
-  return `${positionClause}${displayName} guitar chord. Tab ${tab}. Notes ${notes.join(', ')}. Intervals ${degreeLabels.join(', ')}. Root ${rootNote} on the ${STRING_LABELS[rootString]}.`;
+  return `${positionClause}${displayName} guitar chord. Tab ${tab}. Notes ${notes.join(', ')}. Intervals ${degreeLabels.join(', ')}. ${anchorNote} on the ${STRING_LABELS[anchorString]}.`;
 }
 
 export async function generateMetadata({
@@ -472,59 +482,43 @@ export default async function ChordQualityPage({
     ? 'stretch'
     : 'open';
 
-  // Fixed (open-position) inversions — slash chords like C/G — are fetched by
-  // root and shown only at their own parent position (an open E/G# belongs
-  // to the open E shape, not every E page). Moveable multi-string-set
-  // inversions (e.g. maj7's drop-2 cycle) are scoped by the currently-
-  // selected string, since which string set you're browsing is a real
-  // choice for those. Both pools feed the one Inversions card row
-  // below (see that file's top comment) and resolve which shape
-  // `?inversion=` currently points at — fetched once here and passed down,
-  // rather than re-fetched inside <Inversions> too.
-  const [allFixedInversions, inversionShapesOnString] = qualityMeta
-    ? await Promise.all([
-        getFixedInversionsForRoot(symbol, rootPc),
-        getInversionShapes(symbol, effectivePosition.rootString),
-      ])
-    : [[], []];
-  // `?inversion=N` can't tell apart two shapes with the same inversion (e.g.
-  // E's 2nd inversion from the 4th string's 1st- and 3rd-finger positions),
-  // so one recorded for the current position wins over the rest.
-  const atPosition = (shape: DbChordShape) =>
-    shape.root_string === effectivePosition.rootString &&
-    shape.root_finger === effectivePosition.rootFinger;
-  const keepForPosition = (shape: DbChordShape) =>
-    atPosition(shape) ||
-    ![...allFixedInversions, ...inversionShapesOnString].some(
-      (other) => other.inversion === shape.inversion && atPosition(other),
-    );
-  const fixedInversionsForRoot = allFixedInversions.filter(atPosition);
-  // With no shape at this position, the nearest position's shape stands in.
-  const moveableInversionShapes = inversionShapesOnString
-    .filter((shape) => shape.moveable && keepForPosition(shape))
-    .sort(
-      (a, b) =>
-        Math.abs((a.root_finger ?? 0) - effectivePosition.rootFinger) -
-        Math.abs((b.root_finger ?? 0) - effectivePosition.rootFinger),
-    )
-    .filter(
-      (shape, i, shapes) =>
-        shapes.findIndex((other) => other.inversion === shape.inversion) === i,
-    );
+  // Every inversion with its bass on the selected string — this root's fixed
+  // slash chords (e.g. C/G) plus every moveable one (e.g. maj7's drop-2
+  // cycle) — feeds both the Inversions card row and `?inversion=N`. On an
+  // inversion, `?string=`/`?position=` name its own bass string and the
+  // finger on that bass, not the root-position shape it came from.
+  const [allFixedInversions, inversionShapesOnString] = await Promise.all([
+    getFixedInversionsForRoot(symbol, rootPc),
+    getInversionShapes(symbol, effectivePosition.rootString),
+  ]);
+  const fixedInversionsForRoot = allFixedInversions.filter(
+    (shape) => shape.bass_string === effectivePosition.rootString,
+  );
+  const moveableInversionShapes = inversionShapesOnString.filter(
+    (shape) => shape.moveable && shape.inversion > 0,
+  );
 
+  // Several shapes can share an inversion number on one string (e.g. two
+  // Em/G on string 6), so the one at the requested finger wins, else the
+  // nearest — a String change keeps the finger, which the new string may
+  // not have. Fixed shapes come first, so they win a tie.
   const requestedInversion = Number(sp.inversion);
-  const inversionShape =
-    Number.isInteger(requestedInversion) &&
-    requestedInversion >= 1 &&
-    qualityMeta
-      ? (fixedInversionsForRoot.find(
-          (s) => s.inversion === requestedInversion,
-        ) ??
-        moveableInversionShapes.find(
-          (s) => s.inversion === requestedInversion,
-        ) ??
-        null)
-      : null;
+  const requestedFinger = Number(sp.position);
+  const fingerDistance = (shape: DbChordShape) =>
+    Number.isInteger(requestedFinger)
+      ? Math.abs((shape.bass_finger ?? 0) - requestedFinger)
+      : (shape.bass_finger ?? 0);
+  const inversionShape = Number.isInteger(requestedInversion)
+    ? [...fixedInversionsForRoot, ...moveableInversionShapes]
+        .filter((shape) => shape.inversion === requestedInversion)
+        .reduce<DbChordShape | null>(
+          (best, shape) =>
+            !best || fingerDistance(shape) < fingerDistance(best)
+              ? shape
+              : best,
+          null,
+        )
+    : null;
 
   const findRootPositionShape = (pos: ScalePosition) =>
     shapeAtPosition(shapes, pos.rootString, pos.rootFinger, rootPc, (s) =>
@@ -542,11 +536,13 @@ export default async function ChordQualityPage({
   // same shape to every other key, not just show the current one).
   let anchorString: number | null = null;
   let anchorFinger: number | null = null;
+  let anchorPc = rootPc;
 
   if (inversionShape && qualityMeta) {
     // Bass note is quality.intervals[inversion] semitones above the root.
     const bassPc =
       (rootPc + (qualityMeta.intervals[inversionShape.inversion] % 12)) % 12;
+    anchorPc = bassPc;
     bassNote = spellChordNotes(rootNote, qualityMeta.intervals, degrees)[
       inversionShape.inversion
     ];
@@ -610,35 +606,37 @@ export default async function ChordQualityPage({
   // note is a fact about this shape, stated in howToPlayText below, not
   // part of what chord it is.
   const spelledChordName = `${rootNote} ${fullName}`;
-  // A fixed inversion (open-position slash chord) is a variant of a specific
-  // root-position shape (e.g. C/G is "open C, string 5, 3rd finger" with G
-  // added in the bass) — root_string/root_finger on the inversion row are set
-  // to that parent shape's position, so the controls stay meaningful instead
-  // of describing where the bass note happens to fall.
+  // What the controls show: for an inversion, its bass string and finger.
   const displayPosition: ScalePosition = inversionShape
     ? {
-        rootString: inversionShape.root_string as RootString,
-        rootFinger: (inversionShape.root_finger ?? 0) as RootFinger,
+        rootString: (inversionShape.bass_string ??
+          inversionShape.root_string) as RootString,
+        rootFinger: (inversionShape.bass_finger ?? 0) as RootFinger,
       }
     : effectivePosition;
+  // An open slash chord's bass finger 0 is "open", whatever the string's
+  // root-position shapes call finger 0.
+  const displayFingerZeroLabel =
+    inversionShape?.bass_finger === 0 ? 'open' : fingerZeroLabel;
+  const anchorRole = inversionShape ? 'bass' : 'root';
 
   // Every root-position voicing of this exact quality+root, the one on
   // screen included — the places to play the same chord, not a different
   // inversion/quality/root.
   const shapesAtRoot = shapes.filter((s) => isShapeValidAtRoot(s, rootPc));
 
-  // The Inversions row leads with the root-position shape its inversions
-  // belong to: the shape on screen, or while an inversion is on screen, the
-  // root-position shape at the same position.
+  // The Inversions row leads with the root-position shape on this string:
+  // the shape on screen, or while an inversion is on screen, the one its
+  // Root position card links to.
   const rootPositionShape = inversionShape
-    ? findRootPositionShape(displayPosition)
+    ? findRootPositionShape(effectivePosition)
     : matchingShape;
   const rootPositionTransposed = inversionShape
     ? rootPositionShape &&
       transposeShape(
         rootPositionShape.tab_relative,
         rootPositionShape.root_string,
-        displayPosition.rootFinger,
+        effectivePosition.rootFinger,
         rootPc,
       )
     : transposed;
@@ -659,8 +657,8 @@ export default async function ChordQualityPage({
     ? buildHowToPlayText(
         displayPosition.rootString,
         displayPosition.rootFinger,
-        rootPc,
-        fingerZeroLabel,
+        anchorPc,
+        displayFingerZeroLabel,
         bassNote,
         omittedDegrees,
       )
@@ -674,7 +672,7 @@ export default async function ChordQualityPage({
           tabString,
           noteNames,
           degrees,
-          rootNote,
+          bassNote ? `Bass ${bassNote}` : `Root ${rootNote}`,
           displayPosition.rootString,
           isOpen,
         )
@@ -711,8 +709,7 @@ export default async function ChordQualityPage({
   });
 
   const hasInversions =
-    fixedInversionsForRoot.length > 0 ||
-    moveableInversionShapes.some((s) => s.inversion > 0);
+    fixedInversionsForRoot.length > 0 || moveableInversionShapes.length > 0;
   const actualIntervals = qualityMeta.intervals.filter(
     (i) => !missingPcs.has(i % 12),
   );
@@ -775,7 +772,8 @@ export default async function ChordQualityPage({
                           position={displayPosition}
                           disabledStrings={disabledStrings}
                           disabledFingers={disabledFingers}
-                          fingerZeroLabel={fingerZeroLabel}
+                          fingerZeroLabel={displayFingerZeroLabel}
+                          inversion={inversionShape?.inversion ?? 0}
                         />
                       </Suspense>
 
@@ -789,7 +787,7 @@ export default async function ChordQualityPage({
                                 id="chord-diagram"
                                 numFrets={transposed.numFrets}
                                 startFret={transposed.startFret}
-                                title={`${displayName} chord, root on the ${displayPosition.rootString}th string, guitar fretboard diagram`}
+                                title={`${displayName} chord, ${anchorRole} on the ${displayPosition.rootString}th string, guitar fretboard diagram`}
                                 description={svgDescription}
                                 fingerLabels={fingerLabels}
                               >
@@ -925,7 +923,7 @@ export default async function ChordQualityPage({
                         rootNote={rootNote}
                         rootPc={rootPc}
                         position={effectivePosition}
-                        currentInversion={inversionShape?.inversion ?? 0}
+                        currentShapeId={inversionShape?.id ?? null}
                         rootPosition={rootPositionTransposed ?? null}
                       />
                     </div>
@@ -938,7 +936,7 @@ export default async function ChordQualityPage({
                       intervalLabelByPc={dotLabelMap}
                       noteLabelByPc={noteLabelByPc}
                       shapeTab={transposed.tab}
-                      shapeDescription={`root on the ${STRING_LABELS[displayPosition.rootString]}`}
+                      shapeDescription={`${anchorRole} on the ${STRING_LABELS[displayPosition.rootString]}`}
                     />
                   )}
                 </div>

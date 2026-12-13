@@ -1,6 +1,7 @@
 import { ShapeOptionCard } from '@/modules/chordv2/ShapeOptionCard';
 import { transposeShape } from '@/modules/chordv2/utils/transposeShape';
 import { chordNoteNames } from '@/modules/chordv2/utils/chordRootName';
+import { fingerLabel } from '@/app/utils/musicUtils';
 import type { ScalePosition } from '@/modules/scale/utils/scaleUtils';
 import type { FlatTabValue } from '@/types';
 import type {
@@ -18,12 +19,11 @@ interface Props {
   moveableShapes: DbChordShape[];
   rootNote: string;
   rootPc: number;
+  // The root-position shape's position, for the Root position card's link.
   position: ScalePosition;
-  currentInversion: number;
-  // The root-position shape at the current position, transposed: the row's
-  // first card. Its inversions only make sense next to the shape they're
-  // inversions of, so this is whichever position was picked last, not a
-  // fixed cycle base.
+  // The inversion on screen, or null for root position.
+  currentShapeId: number | null;
+  // The root-position shape on this string, transposed: the row's first card.
   rootPosition: {
     tab: FlatTabValue[];
     startFret: number;
@@ -33,16 +33,13 @@ interface Props {
 
 const ORDINAL: Record<number, string> = { 1: '1st', 2: '2nd', 3: '3rd' };
 
-// One "Inversions" row combining both pools the app tracks separately:
-//   - fixed (open-position) inversions, a curated slash-chord shape like
-//     C/G, shown at their own parent position.
-//   - moveable multi-string-set inversions (e.g. maj7's drop-2 cycle),
-//     scoped to the current string.
-// Every available inversion, from either pool, is one card in one row, led
-// by the root position, with the one on screen marked. The caller has
-// already narrowed both pools to one shape per inversion for the current
-// position, the same lists it resolves `?inversion=N` against, so a card
-// never links to a shape other than the one it previews.
+// One "Inversions" row: every inversion with its bass on the current string,
+// from both pools the app tracks separately — fixed (open-position) slash
+// chords like C/G for this root, and moveable ones (e.g. maj7's drop-2
+// cycle) — led by the root position, with the one on screen marked. Each
+// card links by its own bass string and finger, the same lists the page
+// resolves `?inversion=N` against, so a card never links to a shape other
+// than the one it previews.
 export function Inversions({
   symbol,
   quality,
@@ -51,7 +48,7 @@ export function Inversions({
   rootNote,
   rootPc,
   position,
-  currentInversion,
+  currentShapeId,
   rootPosition,
 }: Props) {
   const base = `/chord/${encodeURIComponent(symbol)}?root=${encodeURIComponent(rootNote)}&string=${position.rootString}&position=${position.rootFinger}`;
@@ -61,6 +58,14 @@ export function Inversions({
     quality.intervals,
     quality.interval_overrides,
   );
+
+  const inversionShapes = [...fixedShapes, ...moveableShapes]
+    .filter((shape) => shape.inversion > 0)
+    .sort(
+      (a, b) =>
+        a.inversion - b.inversion ||
+        (a.bass_finger ?? 0) - (b.bass_finger ?? 0),
+    );
 
   const buildCard = (shape: DbChordShape) => {
     const bassSemitone = quality.intervals[shape.inversion] % 12;
@@ -75,23 +80,28 @@ export function Inversions({
     );
     if (!transposed) return null;
 
+    const ordinal = `${ORDINAL[shape.inversion] ?? `${shape.inversion}th`} inversion`;
+    const sharesInversion =
+      inversionShapes.filter((other) => other.inversion === shape.inversion)
+        .length > 1;
+
     return (
       <ShapeOptionCard
         key={shape.id}
-        href={`${base}&inversion=${shape.inversion}`}
+        href={`/chord/${encodeURIComponent(symbol)}?root=${encodeURIComponent(rootNote)}&string=${anchorString}&position=${anchorFinger}&inversion=${shape.inversion}`}
         label={`${chordName}/${noteNames[shape.inversion]}`}
-        sublabel={`${ORDINAL[shape.inversion] ?? `${shape.inversion}th`} inversion`}
+        sublabel={
+          sharesInversion
+            ? `${ordinal}, ${fingerLabel(anchorFinger, anchorString, bassPc)}`
+            : ordinal
+        }
         tab={transposed.tab}
         startFret={transposed.startFret}
         numFrets={transposed.numFrets}
-        current={shape.inversion === currentInversion}
+        current={shape.id === currentShapeId}
       />
     );
   };
-
-  const inversionShapes = [...fixedShapes, ...moveableShapes]
-    .filter((shape) => shape.inversion > 0)
-    .sort((a, b) => a.inversion - b.inversion);
 
   const inversionCards = inversionShapes.flatMap((shape) => {
     const card = buildCard(shape);
@@ -112,7 +122,7 @@ export function Inversions({
             tab={rootPosition.tab}
             startFret={rootPosition.startFret}
             numFrets={rootPosition.numFrets}
-            current={currentInversion === 0}
+            current={currentShapeId === null}
           />
         )}
         {inversionCards}

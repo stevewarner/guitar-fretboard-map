@@ -26,7 +26,7 @@ const POSITIONS: Omit<PositionSpec, 'tab'>[] = [
       text: 'common to just play the highest 4 strings as an',
       linkText: 'inversion',
       string: 4,
-      position: 1,
+      position: 0,
       inversion: 2,
     },
   },

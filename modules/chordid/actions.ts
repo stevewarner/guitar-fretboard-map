@@ -238,8 +238,10 @@ export async function identifyChord(
           tab: transposed?.tab ?? null,
           startFret: transposed?.startFret ?? 1,
           numFrets: transposed?.numFrets ?? 4,
-          root_string: inversionShape.root_string,
-          root_finger: inversionShape.root_finger,
+          // The chord page names an inversion's position by its bass
+          // string/finger, not the root-position shape it came from.
+          root_string: inversionShape.bass_string ?? inversionShape.root_string,
+          root_finger: inversionShape.bass_finger ?? inversionShape.root_finger,
           inversion: inversionShape.inversion,
           notes: spellPlayedNotes(quality, rootPc, transposed?.tab ?? tab),
         };

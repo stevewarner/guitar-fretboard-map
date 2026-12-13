@@ -9,9 +9,8 @@ interface Props {
   symbol: string;
   rootPc: number;
   // Position-family identifiers for the href — the string/finger the URL's
-  // ?string=&position= params expect. For an inversion these are the parent
-  // shape's own position, not the bass note's string/finger (see
-  // app/chord/[quality]/page.tsx's displayPosition for why the two differ).
+  // ?string=&position= params expect. For an inversion these are its bass
+  // string/finger (see app/chord/[quality]/page.tsx's displayPosition).
   rootString: number;
   rootFinger: number;
   inversion: number;
