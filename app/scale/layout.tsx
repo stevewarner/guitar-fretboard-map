@@ -1,5 +1,6 @@
 import { SCALE_SYSTEMS } from '@/modules/scale/data/systems';
-import { ScalesNavSidebar } from '@/modules/scale/ScalesNav';
+import { ScalesNav } from '@/modules/scale/ScalesNav';
+import { CollapsibleSideNav } from '@/components/CollapsibleSideNav';
 
 export default function ScalesLayout({
   children,
@@ -18,7 +19,9 @@ export default function ScalesLayout({
       >
         Skip to scale content
       </a>
-      <ScalesNavSidebar systems={SCALE_SYSTEMS} />
+      <CollapsibleSideNav label="Scale Systems">
+        <ScalesNav systems={SCALE_SYSTEMS} />
+      </CollapsibleSideNav>
       <div
         id="scale-content"
         tabIndex={-1}

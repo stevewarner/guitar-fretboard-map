@@ -1,52 +1,15 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useId, useState } from 'react';
 
-import { LESSON_PARTS, LESSONS } from '@/modules/lesson/lessons';
+import { LESSON_PARTS } from '@/modules/lesson/lessons';
 
 export function LessonsNav() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const current = LESSONS.find((l) => l.href === pathname);
-  const listId = useId();
 
   return (
     <nav aria-label="Lessons">
-      {/* Mobile toggle */}
-      <button
-        className="flex w-full items-center justify-between py-2 md:hidden"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        aria-controls={listId}
-      >
-        <span className="text-xs font-semibold uppercase tracking-widest text-fg-secondary">
-          Lessons
-        </span>
-        <span className="text-xs text-fg-secondary">
-          {current ? current.title : ''}
-          <svg
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2}
-            stroke="currentColor"
-            className={`ml-1 inline size-3 transition-transform ${open ? 'rotate-180' : ''}`}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </span>
-      </button>
-
-      <div
-        id={listId}
-        className={`space-y-4 ${open ? 'mt-2' : 'hidden'} md:block`}
-      >
+      <div className="space-y-4">
         {LESSON_PARTS.map((part) => {
           const partHref = `/lesson/${part.slug}`;
           const isActivePart =
@@ -69,7 +32,6 @@ export function LessonsNav() {
                     <li key={lesson.slug}>
                       <Link
                         href={href}
-                        onClick={() => setOpen(false)}
                         aria-current={isActive ? 'page' : undefined}
                         className={`block border-l-2 py-2 pl-3 text-sm transition-colors ${
                           isActive

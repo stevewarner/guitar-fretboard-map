@@ -1,4 +1,5 @@
-import { LessonsNavSidebar } from '@/modules/lesson/LessonsNav';
+import { LessonsNav } from '@/modules/lesson/LessonsNav';
+import { CollapsibleSideNav } from '@/components/CollapsibleSideNav';
 import { LessonPager } from '@/modules/lesson/LessonPager';
 
 export default function LessonsLayout({
@@ -7,7 +8,7 @@ export default function LessonsLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-1 flex-col gap-8 md:flex-row">
+    <div className="flex flex-1 flex-col gap-4 md:flex-row md:gap-8">
       {/* The lesson list nav renders before the lesson content in the DOM
           (below), so the root layout's "Skip to main content" link lands
           here rather than at the actual lesson — this second, page-scoped
@@ -18,7 +19,9 @@ export default function LessonsLayout({
       >
         Skip to lesson content
       </a>
-      <LessonsNavSidebar />
+      <CollapsibleSideNav label="Lessons" width="wide">
+        <LessonsNav />
+      </CollapsibleSideNav>
       <div
         id="lesson-content"
         tabIndex={-1}
