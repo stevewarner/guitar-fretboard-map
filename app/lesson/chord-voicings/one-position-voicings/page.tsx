@@ -79,7 +79,7 @@ export default async function OnePositionVoicingsLesson() {
               s.root_string === v.string &&
               s.root_finger === v.finger,
           )
-        : m7Inversions.find((s) => s.inversion === v.inversion);
+        : m7Inversions.find((s) => s.moveable && s.inversion === v.inversion);
     return {
       quality: v.quality,
       inversion: v.inversion,

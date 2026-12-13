@@ -15,10 +15,13 @@ const QUALITY = 'maj7';
 const CHORD_ROOT_STRING = 4;
 
 export default async function VoicingInversionsLesson() {
-  const [shapes, qualityMeta] = await Promise.all([
+  const [shapesOnString, qualityMeta] = await Promise.all([
     getInversionShapes(QUALITY, CHORD_ROOT_STRING),
     getQualityBySymbol(QUALITY),
   ]);
+  // Only the moveable cycle: a fixed row (e.g. the open Gmaj7/D) only exists
+  // at its own root, and this lesson transposes to whichever root is picked.
+  const shapes = shapesOnString.filter((shape) => shape.moveable);
   if (!qualityMeta) {
     throw new Error(`Missing chord_qualities row for ${QUALITY}`);
   }
