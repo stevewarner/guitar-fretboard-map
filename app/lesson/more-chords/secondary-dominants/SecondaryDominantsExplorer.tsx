@@ -9,9 +9,11 @@ import {
   getDiatonicChords,
 } from '@/modules/scale/utils/scaleUtils';
 
-// Root on the 5th string throughout — same convention as every other chord
-// grid on this site.
-const CHORD_ROOT_STRING = 5;
+// Secondary dominant rooted on the 6th string, its target on the 5th: the
+// target's root is a 4th above, which is the same fret one string over, so
+// each pair sits on the same frets in every key.
+const DOMINANT_ROOT_STRING = 6;
+const TARGET_ROOT_STRING = 5;
 const CHORD_ROOT_FINGER = 1;
 // V/I would just be the key's own diatonic V — not "secondary" to anything.
 // V/vii targets a diminished chord and isn't a standard secondary dominant
@@ -20,7 +22,8 @@ const TARGET_DEGREES = [2, 3, 4, 5, 6];
 
 interface SecondaryDominantsExplorerProps {
   defaultRoot: string;
-  shapes: Record<'7' | 'm7' | 'maj7', (number | 'x')[]>;
+  dominantShape: (number | 'x')[];
+  targetShapes: Record<'7' | 'm7' | 'maj7', (number | 'x')[]>;
 }
 
 // A secondary dominant's root is always a perfect 5th above its target —
@@ -37,7 +40,8 @@ function findRootNoteForPc(
 
 export function SecondaryDominantsExplorer({
   defaultRoot,
-  shapes,
+  dominantShape,
+  targetShapes,
 }: SecondaryDominantsExplorerProps) {
   const [root, setRoot] = useState(defaultRoot);
   const selectId = useId();
@@ -69,18 +73,18 @@ export function SecondaryDominantsExplorer({
                   quality="7"
                   rootNote={secondaryRootNote}
                   rootPc={NOTE_TO_PC[secondaryRootNote]}
-                  rootString={CHORD_ROOT_STRING}
+                  rootString={DOMINANT_ROOT_STRING}
                   rootFinger={CHORD_ROOT_FINGER}
-                  tab={shapes['7']}
+                  tab={dominantShape}
                   label={`${secondaryRootNote}7`}
                 />
                 <ChordCard
                   quality={targetQuality}
                   rootNote={target.rootNote}
                   rootPc={NOTE_TO_PC[target.rootNote]}
-                  rootString={CHORD_ROOT_STRING}
+                  rootString={TARGET_ROOT_STRING}
                   rootFinger={CHORD_ROOT_FINGER}
-                  tab={shapes[targetQuality]}
+                  tab={targetShapes[targetQuality]}
                   label={target.name}
                 />
               </div>

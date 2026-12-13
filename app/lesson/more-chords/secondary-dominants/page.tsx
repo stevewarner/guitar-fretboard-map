@@ -12,17 +12,18 @@ const DEFAULT_ROOT = 'C';
 const QUALITIES = ['7', 'm7', 'maj7'] as const;
 
 export default async function SecondaryDominantsLesson() {
-  const dbShapes = await getShapesBySymbols([...QUALITIES], [5]);
-  const shapes = Object.fromEntries(
-    QUALITIES.map((symbol) => {
-      const shape = dbShapes.find(
-        (s) =>
-          s.quality_symbol === symbol &&
-          s.root_string === 5 &&
-          s.root_finger === 1,
-      );
-      return [symbol, shape?.tab_relative ?? []];
-    }),
+  const dbShapes = await getShapesBySymbols([...QUALITIES], [5, 6]);
+  const findTab = (symbol: string, rootString: number) =>
+    dbShapes.find(
+      (s) =>
+        s.moveable &&
+        s.quality_symbol === symbol &&
+        s.root_string === rootString &&
+        s.root_finger === 1,
+    )?.tab_relative ?? [];
+  const dominantShape = findTab('7', 6);
+  const targetShapes = Object.fromEntries(
+    QUALITIES.map((symbol) => [symbol, findTab(symbol, 5)]),
   ) as Record<(typeof QUALITIES)[number], (number | 'x')[]>;
 
   return (
@@ -51,7 +52,11 @@ export default async function SecondaryDominantsLesson() {
           nothing borrowed about it
         </li>
       </ul>
-      <SecondaryDominantsExplorer defaultRoot={DEFAULT_ROOT} shapes={shapes} />
+      <SecondaryDominantsExplorer
+        defaultRoot={DEFAULT_ROOT}
+        dominantShape={dominantShape}
+        targetShapes={targetShapes}
+      />
 
       <h2>Notes</h2>
       <ul className="list-disc space-y-1 pl-5">

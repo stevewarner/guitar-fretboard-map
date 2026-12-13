@@ -43,11 +43,6 @@ export function LessonsNav() {
         </span>
       </button>
 
-      {/* Desktop label */}
-      <p className="mb-3 hidden text-xs font-semibold uppercase tracking-widest text-fg-secondary md:block">
-        Lessons
-      </p>
-
       <div
         id={listId}
         className={`space-y-4 ${open ? 'mt-2' : 'hidden'} md:block`}

@@ -2,10 +2,11 @@ import Link from 'next/link';
 import { LessonHeader } from '@/modules/lesson/LessonHeader';
 import { buildLessonMetadata } from '@/modules/lesson/buildLessonMetadata';
 import {
+  DEFAULT_DOT_COLOR,
   Fretboard,
+  HIGHLIGHT_DOT_COLOR,
+  NeckChart,
   Pattern,
-  StaticChart,
-  type ChartSource,
 } from '@/components/FretboardChart';
 import { NOTE_TO_PC } from '@/app/utils/constants';
 import {
@@ -21,24 +22,23 @@ const KEY_OF_C = 'C';
 
 // Every chart on this page anchors to the 5th string so the seven triads read
 // as one shape moving to a new root, not seven unrelated fingerings.
-const ROOT_ON_5TH_STRING = { rootString: 5 as const, rootFinger: 1 as const };
 
 // The C major scale, one octave, root to root, entirely on the 5th string
-// (fret 3 to fret 15). tabRelative/intervalLabels follow the tab_relative
-// convention: one array per string (6→1), offsets from the root fret.
-const SCALE_ON_5TH_STRING: ChartSource = {
-  kind: 'relativeShape',
-  tabRelative: [[], [0, 2, 4, 5, 7, 9, 11, 12], [], [], [], []],
-  intervalLabels: [
-    [],
-    ['1', '2', '3', '4', '5', '6', '7', '1'],
-    [],
-    [],
-    [],
-    [],
-  ],
-  ...ROOT_ON_5TH_STRING,
-};
+// (fret 3 to fret 15), on a horizontal full neck. Tabs are one array per
+// string, low E first; the two roots get the lesson highlight.
+const SCALE_NECK_FRETS = 15;
+const SCALE_NECK_LAYERS = [
+  {
+    tab: [[], [5, 7, 8, 10, 12, 14], [], [], [], []],
+    labels: [[], ['2', '3', '4', '5', '6', '7'], [], [], [], []],
+    fillColor: DEFAULT_DOT_COLOR,
+  },
+  {
+    tab: [[], [3, 15], [], [], [], []],
+    labels: [[], ['1', '1'], [], [], [], []],
+    fillColor: HIGHLIGHT_DOT_COLOR,
+  },
+];
 
 const QUALITY_LABEL: Record<string, string> = {
   maj: 'Maj',
@@ -62,13 +62,26 @@ export default async function DiatonicHarmonyLesson() {
         Every example below is in the key of C. Here is the C major scale, root
         to root, played entirely on the 5th string:
       </p>
-      <StaticChart
-        source={SCALE_ON_5TH_STRING}
-        rootPc={NOTE_TO_PC[KEY_OF_C]}
-        title="C major scale on the 5th string — guitar fretboard diagram"
-        label="C Major Scale, 5th String"
-        className="w-32"
-      />
+      <div>
+        <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-fg-secondary">
+          C Major Scale, 5th String
+        </p>
+        {/* Scrolls sideways on a phone rather than shrinking the dots, so it
+            takes focus for keyboard scrolling (WCAG 2.1.1). */}
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="C major scale on the 5th string"
+          className="overflow-x-auto pb-2 sm:pb-0"
+        >
+          <NeckChart
+            numFrets={SCALE_NECK_FRETS}
+            layers={SCALE_NECK_LAYERS}
+            title="C major scale on the 5th string, frets 3 to 15 — guitar fretboard diagram"
+            className="w-[760px] max-w-none sm:w-full sm:max-w-full"
+          />
+        </div>
+      </div>
 
       <h2>Building chords from the scale</h2>
       <ul className="list-disc space-y-1 pl-5">

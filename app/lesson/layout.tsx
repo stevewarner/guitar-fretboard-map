@@ -1,4 +1,4 @@
-import { LessonsNav } from '@/modules/lesson/LessonsNav';
+import { LessonsNavSidebar } from '@/modules/lesson/LessonsNav';
 import { LessonPager } from '@/modules/lesson/LessonPager';
 
 export default function LessonsLayout({
@@ -18,9 +18,7 @@ export default function LessonsLayout({
       >
         Skip to lesson content
       </a>
-      <aside className="shrink-0 md:w-64">
-        <LessonsNav />
-      </aside>
+      <LessonsNavSidebar />
       <div
         id="lesson-content"
         tabIndex={-1}

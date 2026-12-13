@@ -39,7 +39,7 @@ interface SpotlightOverlayProps {
 }
 
 // Shared by every "merge N shapes onto one fretboard, click a legend entry
-// to spotlight just that shape's notes in red" lesson diagram (chord
+// to spotlight just that shape's notes in the highlight color" lesson diagram (chord
 // positions, scale positions, mixed modes) — single-select spotlight via
 // index, spotlit shape drawn last so its color wins on an exact overlap,
 // everything else stays the default color rather than disappearing. Callers

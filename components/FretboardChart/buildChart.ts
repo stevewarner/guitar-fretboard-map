@@ -63,7 +63,7 @@ export type ChartSource =
       // notes) — e.g. a triad with no doubled notes. Frets are relative to the
       // root fret (0 = root fret), one array per string, same convention as
       // chordv2's tab_relative. intervalLabels is a parallel array; any label
-      // equal to '1' is drawn as the root (red) rather than a scale tone (black).
+      // equal to '1' is drawn as the root (highlight color) rather than a scale tone (black).
       kind: 'relativeShape';
       tabRelative: number[][];
       intervalLabels: (string | number)[][];

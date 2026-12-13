@@ -1,4 +1,5 @@
 import type { TabProp } from '@/types';
+import { ACCENT_HEX } from '@/app/utils/constants';
 
 // Default fill color for every chord/scale dot. It's the *only* color the
 // chord and scale library pages ever use — no note (root included) is
@@ -13,7 +14,7 @@ export const DEFAULT_DOT_COLOR = '#000';
 // 2nd or 3rd highlight color reads as more distinctions than most readers
 // (colorblind readers especially) can actually track. Fretboard Playground
 // is the one exception, with its own user-chosen highlight color.
-export const HIGHLIGHT_DOT_COLOR = '#cc2200';
+export const HIGHLIGHT_DOT_COLOR = ACCENT_HEX;
 
 type IntervalTab =
   | ((string | number | undefined)[] | (string | number)[][])
