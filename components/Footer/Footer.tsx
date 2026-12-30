@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 
 export const Footer = () => (
   <footer className="printHidden border-t border-line bg-surface-raised">

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 import { LessonHeader } from '@/modules/lesson/LessonHeader';
 import { buildLessonMetadata } from '@/modules/lesson/buildLessonMetadata';
 import { RelativeMajorMinorExplorer } from './RelativeMajorMinorExplorer';

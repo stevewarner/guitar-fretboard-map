@@ -3,7 +3,7 @@ import { useState, useActionState } from 'react';
 import { FreeformFretboardWithControls } from '@/components/FreeformFretboard';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 import { submitChordRequest } from '@/app/chord/actions';
 import { MAX_CHORD_NAME_LENGTH, TAB_PATTERN } from '@/app/utils/validation';
 import { HoneypotField } from '@/components/HoneypotField';

@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 import { Fretboard, Pattern } from '@/components/FretboardChart';
 import { topSpace } from '@/components/FretboardChart/constants';
 import { computeFingerLabels } from '@/app/utils/musicUtils';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 import { Fretboard } from './Fretboard';
 import { Pattern } from './Pattern';
 import { describeChartForScreenReaders } from './describeChartForScreenReaders';
