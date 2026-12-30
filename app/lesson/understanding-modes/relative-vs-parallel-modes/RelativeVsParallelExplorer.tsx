@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 import { RootSelect } from '@/components/RootSelect';
 import { StaticChart, type ChartSource } from '@/components/FretboardChart';
 import { NOTE_TO_PC } from '@/app/utils/constants';

@@ -5,7 +5,7 @@ import {
   type RootPickerChartSpec,
 } from '@/components/FretboardChart';
 import type { RootString, RootFinger } from '@/modules/scale/utils/scaleUtils';
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 
 export const metadata = buildLessonMetadata('foundations', 'pentatonic');
 

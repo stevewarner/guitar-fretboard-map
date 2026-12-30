@@ -1,9 +1,10 @@
-import Link, { type LinkProps } from 'next/link';
+import { type LinkProps } from 'next/link';
+import { Link } from '@/components/Link';
 import { buttonClassName, ButtonVariant, SizeVariant } from './buttonClassName';
 
 interface ButtonLinkProps
   extends
-    LinkProps,
+    Omit<LinkProps, 'prefetch'>,
     Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps> {
   variant?: ButtonVariant;
   size?: SizeVariant;

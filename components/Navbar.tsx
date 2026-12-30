@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 import Chord from '@/svgs/chord.svg';
 
 const NAV_LINKS = [

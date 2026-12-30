@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 import { Fretboard, Pattern } from '@/components/FretboardChart';
 import {
   DiatonicChord,

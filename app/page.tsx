@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 import { Fretboard, Pattern } from '@/components/FretboardChartLegacy';
 import { ChordPreviewCard } from '@/components/ChordPreviewCard';
 import { ScalePreviewCard } from '@/components/ScalePreviewCard';

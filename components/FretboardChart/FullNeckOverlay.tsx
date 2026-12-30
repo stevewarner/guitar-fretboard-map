@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 import { NOTE_TO_PC } from '@/app/utils/constants';
 import { transposeShape } from '@/modules/chordv2/utils/transposeShape';
 import { SpotlightOverlay, type SpotlightShape } from './SpotlightOverlay';
