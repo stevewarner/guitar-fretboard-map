@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
+import { Link } from '@/components/Link';
 
 import {
   FilteredChordShapesList,
@@ -7,6 +8,7 @@ import {
 } from '@/modules/chordv2/FilteredChordShapesList';
 import { PositionControls } from '@/components/PositionControls';
 import { SectionLabel } from '@/components/SectionLabel';
+import { PageSection } from '@/components/PageSection';
 import { JsonLd } from '@/components/JsonLd';
 import { breadcrumbList } from '@/app/utils/structuredData';
 import { transposeShape } from '@/modules/chordv2/utils/transposeShape';
@@ -95,7 +97,7 @@ const DEFAULT_DESCRIPTION =
 const OPEN_DESCRIPTION =
   "Open position guitar chords in their real keys, with alternate fingerings and inversions included. Search or filter by chord family to narrow the list; root and position filters don't apply here since each shape already carries its own key.";
 const SLASH_DESCRIPTION =
-  "Slash chords (inversions) in their real keys, with the bass note fretted on the lowest strings. Search or filter by chord family to narrow the list; root and position filters don't apply here for the same reason as open chords.";
+  'A slash chord like C/G is a chord with a note other than the root in the bass: the note after the slash. Open-position slash chord shapes in their real keys, with the 3rd, 5th, or 7th in the bass.';
 
 // Shared header treatment for all three browse modes: breadcrumb-style
 // section label, big title with an optional accent-colored count figure
@@ -109,7 +111,7 @@ function ChordPageHeader({
 }: {
   sectionLabel: string;
   title: string;
-  description: string;
+  description: ReactNode;
   count?: { value: number; label: string };
 }) {
   return (
@@ -445,12 +447,27 @@ async function SlashChordsView() {
       <ChordPageHeader
         sectionLabel="Chords / Slash"
         title="Slash Chords"
-        description={SLASH_DESCRIPTION}
+        description={
+          <>
+            {SLASH_DESCRIPTION}{' '}
+            <Link href="/lesson/more-chords/slash-chords" className="underline">
+              What is a slash chord?
+            </Link>
+          </>
+        }
         count={{ value: cards.length, label: 'shapes' }}
       />
-      <Suspense>
-        <FilteredChordShapesList cards={cards} showFretLabels />
-      </Suspense>
+      <PageSection
+        ariaLabel="Slash chord shapes"
+        lessons={[
+          'more-chords/slash-chords',
+          'chord-voicings/voicing-inversions',
+        ]}
+      >
+        <Suspense>
+          <FilteredChordShapesList cards={cards} showFretLabels />
+        </Suspense>
+      </PageSection>
     </div>
   );
 }
