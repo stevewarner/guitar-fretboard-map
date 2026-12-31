@@ -11,13 +11,15 @@ export const metadata = buildLessonMetadata('foundations', 'pentatonic');
 
 const MAJOR_PENTATONIC_INTERVALS = [0, 2, 4, 7, 9]; // 1 2 3 5 6
 const MINOR_PENTATONIC_INTERVALS = [0, 3, 5, 7, 10]; // 1 b3 4 5 b7
-// Position 2 (2nd finger on the root) — usually the most familiar box shape for
-// beginners, stays within a 4-fret span, and doesn't require a stretch.
-const BOX_POSITION = { rootString: 6 as const, rootFinger: 2 as const };
-const DEFAULT_ROOT = 'G';
+const DEFAULT_ROOT = 'A';
 
 type FixedPosition = { rootString: RootString; rootFinger: RootFinger };
 type ModeSlug = 'major' | 'minor';
+
+// The minor pentatonic box most players learn first, and the major position
+// with the same dots, so only the interval numbers differ between the two.
+const MAJOR_BOX: FixedPosition = { rootString: 6, rootFinger: 4 };
+const MINOR_BOX: FixedPosition = { rootString: 6, rootFinger: 1 };
 
 // Links a chart to the exact same shape on its Scale Explorer page. Only
 // possible for a fixed hand position — an anchored-window shape has no
@@ -29,14 +31,14 @@ function scaleHref(modeSlug: ModeSlug, position: FixedPosition): string {
 // The 5 positions across the neck, as fixed hand positions — major and minor
 // don't share the same shape at every slot, so these are independent per scale.
 const MAJOR_POSITIONS: FixedPosition[] = [
-  { rootString: 6, rootFinger: 4 },
-  BOX_POSITION,
+  MAJOR_BOX,
+  { rootString: 6, rootFinger: 2 },
   { rootString: 4, rootFinger: 2 },
   { rootString: 5, rootFinger: 4 },
   { rootString: 5, rootFinger: 2 },
 ];
 const MINOR_POSITIONS: FixedPosition[] = [
-  { rootString: 6, rootFinger: 1 },
+  MINOR_BOX,
   { rootString: 4, rootFinger: 1 },
   { rootString: 5, rootFinger: 4 },
   { rootString: 5, rootFinger: 1 },
@@ -50,9 +52,9 @@ const BOX_CHARTS: RootPickerChartSpec[] = [
     source: {
       kind: 'position',
       intervals: MAJOR_PENTATONIC_INTERVALS,
-      ...BOX_POSITION,
+      ...MAJOR_BOX,
     },
-    href: scaleHref('major', BOX_POSITION),
+    href: scaleHref('major', MAJOR_BOX),
   },
   {
     label: 'Minor',
@@ -60,9 +62,9 @@ const BOX_CHARTS: RootPickerChartSpec[] = [
     source: {
       kind: 'position',
       intervals: MINOR_PENTATONIC_INTERVALS,
-      ...BOX_POSITION,
+      ...MINOR_BOX,
     },
-    href: scaleHref('minor', BOX_POSITION),
+    href: scaleHref('minor', MINOR_BOX),
   },
 ];
 
@@ -129,7 +131,7 @@ export default function PentatonicLesson() {
       <RootPickerCharts
         defaultRoot={DEFAULT_ROOT}
         charts={BOX_CHARTS}
-        caption="{root} major and {root} minor pentatonic, same box position, root on the 6th string, 2nd finger."
+        caption="{root} major and {root} minor pentatonic, the same shape in 2 places. The root is on the 6th string, under the 4th finger in major and the 1st finger in minor."
       />
 
       <h2>Shapes across the neck</h2>

@@ -9,9 +9,11 @@ import { MAJOR_SCALE_INTERVALS } from '@/modules/scale/utils/scaleUtils';
 export const metadata = buildLessonMetadata('foundations', 'major-scale');
 
 const MINOR_SCALE_INTERVALS = [0, 2, 3, 5, 7, 8, 10]; // 1 2 b3 4 5 b6 b7
-// Same box position as the pentatonic lesson's familiar pair — root on the 6th
-// string, 2nd finger — so this reads as "the same shape, plus 2 new notes."
-const BOX_POSITION = { rootString: 6 as const, rootFinger: 2 as const };
+// Same positions as the pentatonic lesson's pair, so each chart is that shape
+// plus 2 new notes. Other positions can move a pentatonic note to another
+// string (the 2nd finger minor box moves the 4).
+const MAJOR_BOX = { rootString: 6 as const, rootFinger: 4 as const };
+const MINOR_BOX = { rootString: 6 as const, rootFinger: 1 as const };
 
 const SCALE_CHARTS: RootPickerChartSpec[] = [
   {
@@ -20,7 +22,7 @@ const SCALE_CHARTS: RootPickerChartSpec[] = [
     source: {
       kind: 'position',
       intervals: MAJOR_SCALE_INTERVALS,
-      ...BOX_POSITION,
+      ...MAJOR_BOX,
       highlightLabels: [4, 7],
     },
   },
@@ -30,7 +32,7 @@ const SCALE_CHARTS: RootPickerChartSpec[] = [
     source: {
       kind: 'position',
       intervals: MINOR_SCALE_INTERVALS,
-      ...BOX_POSITION,
+      ...MINOR_BOX,
       highlightLabels: ['2', 'b6'],
     },
   },
@@ -102,9 +104,9 @@ export default function MajorScaleLesson() {
         </li>
       </ul>
       <RootPickerCharts
-        defaultRoot="G"
+        defaultRoot="A"
         charts={SCALE_CHARTS}
-        caption="{root} major and {root} minor scales, same box position as the pentatonic pair. The 2 new notes are highlighted in blue."
+        caption="{root} major and {root} minor scales, in the same positions as the pentatonic pair. The 2 new notes are highlighted in blue. The root is on the 6th string, under the 4th finger in major and the 1st finger in minor."
       />
     </>
   );
