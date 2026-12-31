@@ -37,7 +37,14 @@ module.exports = {
         },
         // Feedback
         success: '#15803d', // ~5:1 against white (was #16a34a at ~3.3:1, failed AA)
-        error: '#dc2626',
+        warning: {
+          DEFAULT: '#b45309', // text-warning (amber-700)
+          subtle: '#fffbeb', // bg-warning-subtle (amber-50)
+        },
+        error: {
+          DEFAULT: '#dc2626', // text-error (red-600)
+          subtle: '#fef2f2', // bg-error-subtle (red-50)
+        },
       },
       fontFamily: {
         // CSS vars set by next/font in app/layout.tsx; fall back to the

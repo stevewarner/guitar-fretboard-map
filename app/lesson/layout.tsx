@@ -1,5 +1,7 @@
 import { LessonsNav } from '@/modules/lesson/LessonsNav';
 import { CollapsibleSideNav } from '@/components/CollapsibleSideNav';
+import { Link } from '@/components/Link';
+import { Notice } from '@/components/Notice';
 import { LessonPager } from '@/modules/lesson/LessonPager';
 
 export default function LessonsLayout({
@@ -27,6 +29,16 @@ export default function LessonsLayout({
         tabIndex={-1}
         className="flex min-w-0 flex-1 flex-col outline-none"
       >
+        {/* nosnippet keeps this message out of search result descriptions. */}
+        <div data-nosnippet className="mb-6">
+          <Notice>
+            Lessons are currently under construction. Please leave{' '}
+            <Link href="/feedback" className="underline">
+              feedback
+            </Link>{' '}
+            if you spot anything.
+          </Notice>
+        </div>
         {/* Every lesson page is a bare fragment, so these are each page's
         top-level elements (h2s, paragraphs, chart grids, ...) — space-y here
         is the one place that sets section spacing for every lesson page. */}
