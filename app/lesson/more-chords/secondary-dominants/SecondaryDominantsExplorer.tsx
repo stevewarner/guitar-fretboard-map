@@ -3,10 +3,11 @@
 import { useId, useState } from 'react';
 import { RootSelect } from '@/components/RootSelect';
 import { ChordCard } from '@/components/FretboardChart';
-import { NOTE_TO_PC } from '@/app/utils/constants';
+import { parseNote } from '@/app/utils/noteSpelling';
 import {
   MAJOR_SCALE_INTERVALS,
   getDiatonicChords,
+  scaleRootName,
 } from '@/modules/scale/utils/scaleUtils';
 
 // Secondary dominant rooted on the 6th string, its target on the 5th: the
@@ -35,7 +36,7 @@ function findRootNoteForPc(
   chords: ReturnType<typeof getDiatonicChords>,
   pc: number,
 ): string | undefined {
-  return chords?.find((c) => NOTE_TO_PC[c.rootNote] === pc)?.rootNote;
+  return chords?.find((c) => parseNote(c.rootNote).pc === pc)?.rootNote;
 }
 
 export function SecondaryDominantsExplorer({
@@ -45,7 +46,8 @@ export function SecondaryDominantsExplorer({
 }: SecondaryDominantsExplorerProps) {
   const [root, setRoot] = useState(defaultRoot);
   const selectId = useId();
-  const chords = getDiatonicChords(MAJOR_SCALE_INTERVALS, root) ?? [];
+  const key = scaleRootName(parseNote(root).pc, MAJOR_SCALE_INTERVALS);
+  const chords = getDiatonicChords(MAJOR_SCALE_INTERVALS, key) ?? [];
 
   return (
     <div className="mb-4">
@@ -54,7 +56,7 @@ export function SecondaryDominantsExplorer({
         {TARGET_DEGREES.map((degree) => {
           const target = chords[degree - 1];
           if (!target) return null;
-          const targetPc = NOTE_TO_PC[target.rootNote];
+          const targetPc = parseNote(target.rootNote).pc;
           const secondaryPc = (targetPc + 7) % 12;
           const secondaryRootNote = findRootNoteForPc(chords, secondaryPc);
           if (!secondaryRootNote) return null;
@@ -72,7 +74,7 @@ export function SecondaryDominantsExplorer({
                 <ChordCard
                   quality="7"
                   rootNote={secondaryRootNote}
-                  rootPc={NOTE_TO_PC[secondaryRootNote]}
+                  rootPc={secondaryPc}
                   rootString={DOMINANT_ROOT_STRING}
                   rootFinger={CHORD_ROOT_FINGER}
                   tab={dominantShape}
@@ -81,7 +83,7 @@ export function SecondaryDominantsExplorer({
                 <ChordCard
                   quality={targetQuality}
                   rootNote={target.rootNote}
-                  rootPc={NOTE_TO_PC[target.rootNote]}
+                  rootPc={targetPc}
                   rootString={TARGET_ROOT_STRING}
                   rootFinger={CHORD_ROOT_FINGER}
                   tab={targetShapes[targetQuality]}

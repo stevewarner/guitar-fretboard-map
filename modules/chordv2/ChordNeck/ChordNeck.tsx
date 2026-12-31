@@ -1,9 +1,11 @@
-import { NeckChart, type NeckChartLayer } from '@/components/FretboardChart';
+import {
+  NECK_FRETS,
+  NeckChart,
+  type NeckChartLayer,
+} from '@/components/FretboardChart';
 import { LabelModeLayer } from '@/components/LabelModeToggle';
 import { STANDARD_TUNING_PC, ACCENT_HEX } from '@/app/utils/constants';
 import type { FlatTabValue } from '@/types';
-
-const MIN_NECK_FRETS = 15;
 
 interface Props {
   // Heading text, e.g. "Fmaj7".
@@ -32,7 +34,7 @@ export function ChordNeck({
   shapeDescription,
 }: Props) {
   const shapeFrets = shapeTab.filter((f): f is number => typeof f === 'number');
-  const numFrets = Math.max(MIN_NECK_FRETS, ...shapeFrets);
+  const numFrets = Math.max(NECK_FRETS, ...shapeFrets);
 
   const relativePc = (stringIndex: number, fret: number) =>
     (STANDARD_TUNING_PC[stringIndex] + fret - rootPc + 120) % 12;
@@ -72,7 +74,7 @@ export function ChordNeck({
         numFrets={numFrets}
         layers={layers(labelByPc)}
         title={title}
-        className="w-[760px] max-w-none sm:w-full sm:max-w-full"
+        className="w-[805px] max-w-none sm:w-full sm:max-w-full"
       />
     </div>
   );

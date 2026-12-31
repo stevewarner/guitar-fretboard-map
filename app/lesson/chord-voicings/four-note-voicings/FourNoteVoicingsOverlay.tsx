@@ -6,7 +6,7 @@ import {
   buildSpotlightShape,
   type SpotlightShape,
 } from '@/components/FretboardChart';
-import { NOTE_TO_PC } from '@/app/utils/constants';
+import { parseNote } from '@/app/utils/noteSpelling';
 import { transposeShape } from '@/modules/chordv2/utils/transposeShape';
 import type { DiatonicChord } from '@/modules/scale/utils/scaleUtils';
 
@@ -65,7 +65,7 @@ export function FourNoteVoicingsOverlay({
           // instead of two unrelated ones.
           return buildShapeLayer(
             tab,
-            NOTE_TO_PC[chord.rootNote],
+            parseNote(chord.rootNote).pc,
             `${chord.romanNumeral} – ${chord.name}`,
             i === 0 || i === chords.length - 1,
           );

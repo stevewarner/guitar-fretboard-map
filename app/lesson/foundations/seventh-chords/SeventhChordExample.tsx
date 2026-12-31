@@ -3,10 +3,11 @@
 import { useId, useState } from 'react';
 import { RootSelect } from '@/components/RootSelect';
 import { ChordCard } from '@/components/FretboardChart';
-import { NOTE_TO_PC } from '@/app/utils/constants';
+import { parseNote } from '@/app/utils/noteSpelling';
 import {
   MAJOR_SCALE_INTERVALS,
   getDiatonicChords,
+  scaleRootName,
 } from '@/modules/scale/utils/scaleUtils';
 
 // Root on 5th string, 1st finger — same position the diatonic-sevenths grid
@@ -34,7 +35,8 @@ export function SeventhChordExample({
 }: SeventhChordExampleProps) {
   const [root, setRoot] = useState(defaultRoot);
   const selectId = useId();
-  const chords = getDiatonicChords(MAJOR_SCALE_INTERVALS, root) ?? [];
+  const key = scaleRootName(parseNote(root).pc, MAJOR_SCALE_INTERVALS);
+  const chords = getDiatonicChords(MAJOR_SCALE_INTERVALS, key) ?? [];
 
   return (
     <div className="mb-4">
@@ -52,7 +54,7 @@ export function SeventhChordExample({
               key={i}
               quality={chord.quality}
               rootNote={chord.rootNote}
-              rootPc={NOTE_TO_PC[chord.rootNote]}
+              rootPc={parseNote(chord.rootNote).pc}
               rootString={CHORD_ROOT_STRING}
               rootFinger={CHORD_ROOT_FINGER}
               tab={tab}

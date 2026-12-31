@@ -69,8 +69,10 @@ function buildInversionCard(
     qualitySymbol: shape.quality_symbol,
     qualityFullName: shape.quality_full_name,
     family,
-    rootString: shape.root_string,
-    rootFinger: shape.root_finger ?? 1,
+    // The detail page reads ?string=/?position= on an inversion as its own
+    // bass string and finger (docs/INVERSIONS_CLEANUP.md).
+    rootString: anchorString,
+    rootFinger: anchorFinger,
     rootNote,
     bassNote: chordNoteNames(
       rootNote,

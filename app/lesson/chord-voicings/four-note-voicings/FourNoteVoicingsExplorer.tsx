@@ -3,10 +3,11 @@
 import { useId, useMemo, useState } from 'react';
 import { RootSelect } from '@/components/RootSelect';
 import { ChordCard } from '@/components/FretboardChart';
-import { NOTE_TO_PC } from '@/app/utils/constants';
+import { parseNote } from '@/app/utils/noteSpelling';
 import {
   MAJOR_SCALE_INTERVALS,
   getDiatonicChords,
+  scaleRootName,
 } from '@/modules/scale/utils/scaleUtils';
 import { FourNoteVoicingsOverlay } from './FourNoteVoicingsOverlay';
 
@@ -28,9 +29,10 @@ export function FourNoteVoicingsExplorer({
 }: FourNoteVoicingsExplorerProps) {
   const [root, setRoot] = useState(defaultRoot);
   const selectId = useId();
+  const key = scaleRootName(parseNote(root).pc, MAJOR_SCALE_INTERVALS);
   const chords = useMemo(
-    () => getDiatonicChords(MAJOR_SCALE_INTERVALS, root) ?? [],
-    [root],
+    () => getDiatonicChords(MAJOR_SCALE_INTERVALS, key) ?? [],
+    [key],
   );
 
   return (
@@ -46,7 +48,7 @@ export function FourNoteVoicingsExplorer({
               key={chord.degree}
               quality={quality}
               rootNote={chord.rootNote}
-              rootPc={NOTE_TO_PC[chord.rootNote]}
+              rootPc={parseNote(chord.rootNote).pc}
               rootString={CHORD_ROOT_STRING}
               rootFinger={CHORD_ROOT_FINGER}
               tab={tab}
@@ -56,7 +58,7 @@ export function FourNoteVoicingsExplorer({
           );
         })}
       </div>
-      <FourNoteVoicingsOverlay root={root} chords={chords} shapes={shapes} />
+      <FourNoteVoicingsOverlay root={key} chords={chords} shapes={shapes} />
     </div>
   );
 }

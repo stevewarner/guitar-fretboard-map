@@ -9,6 +9,10 @@ import {
   circRad,
 } from './constants';
 
+// The highest fret any scale position reaches (a root on the 12th fret, 1st
+// finger, stretching up 4), so every position fits. Same length on every page.
+export const NECK_FRETS = 16;
+
 export interface NeckChartLayer {
   // One array of frets per string, low E first (same order as every other tab
   // in the app).

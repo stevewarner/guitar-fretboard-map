@@ -5,10 +5,11 @@ import { Link } from '@/components/Link';
 import { RootSelect } from '@/components/RootSelect';
 import { StaticChart, type ChartSource } from '@/components/FretboardChart';
 import { NOTE_TO_PC } from '@/app/utils/constants';
-import { spellScale } from '@/app/utils/noteSpelling';
+import { parseNote, spellScale } from '@/app/utils/noteSpelling';
 import {
   MAJOR_SCALE_INTERVALS,
   getModeIntervals,
+  scaleRootName,
 } from '@/modules/scale/utils/scaleUtils';
 
 // Degree indices match modules/scale/data/systems.ts's own mode ordering
@@ -40,11 +41,13 @@ const RELATIVE_AEOLIAN_POSITION = {
 // convention as Relative Major and Minor); the parallel comparison just
 // reuses the same root untouched.
 export function RelativeVsParallelExplorer() {
-  const [root, setRoot] = useState('C');
+  const [selectedRoot, setSelectedRoot] = useState('C');
   const selectId = useId();
-  const rootPc = NOTE_TO_PC[root];
+  const rootPc = NOTE_TO_PC[selectedRoot];
+  // The select's values are sharps; D# major would put the 6th on B#.
+  const root = scaleRootName(rootPc, MAJOR_SCALE_INTERVALS);
   const relativeMinorRoot = spellScale(root, MAJOR_SCALE_INTERVALS)[5];
-  const relativeMinorPc = NOTE_TO_PC[relativeMinorRoot];
+  const relativeMinorPc = parseNote(relativeMinorRoot).pc;
   const aeolianIntervals = getModeIntervals(
     MAJOR_SCALE_INTERVALS,
     AEOLIAN_DEGREE,
@@ -73,7 +76,11 @@ export function RelativeVsParallelExplorer() {
 
   return (
     <div className="mb-4">
-      <RootSelect id={selectId} value={root} onChange={setRoot} />
+      <RootSelect
+        id={selectId}
+        value={selectedRoot}
+        onChange={setSelectedRoot}
+      />
 
       <h3>Relative: same notes, different starting point</h3>
       <p className="mb-4 text-sm text-fg-secondary">
