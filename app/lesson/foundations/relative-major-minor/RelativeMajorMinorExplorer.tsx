@@ -5,8 +5,11 @@ import { Link } from '@/components/Link';
 import { RootSelect } from '@/components/RootSelect';
 import { StaticChart, type ChartSource } from '@/components/FretboardChart';
 import { NOTE_TO_PC } from '@/app/utils/constants';
-import { spellScale } from '@/app/utils/noteSpelling';
-import { MAJOR_SCALE_INTERVALS } from '@/modules/scale/utils/scaleUtils';
+import { parseNote, spellScale } from '@/app/utils/noteSpelling';
+import {
+  MAJOR_SCALE_INTERVALS,
+  scaleRootName,
+} from '@/modules/scale/utils/scaleUtils';
 
 const NATURAL_MINOR_INTERVALS = [0, 2, 3, 5, 7, 8, 10];
 
@@ -66,21 +69,23 @@ const MINOR_POSITION_1 = { rootString: 6 as const, rootFinger: 1 as const };
 // always the major scale's own 6th degree, so it's calculated, never picked
 // separately.
 export function RelativeMajorMinorExplorer() {
-  const [majorRoot, setMajorRoot] = useState('C');
+  const [selectedRoot, setSelectedRoot] = useState('C');
   const selectId = useId();
-  const majorPc = NOTE_TO_PC[majorRoot];
-  // Reuses the same spelling utility the diatonic-harmony chord grid relies
-  // on, so the letter name comes out correctly (e.g. G major → E minor, not
-  // the enharmonically-equal but wrong-letter Fb minor).
+  const majorPc = NOTE_TO_PC[selectedRoot];
+  // The select's values are sharps, so "D#/Eb" arrives as D#. Respell it to
+  // the key with the fewest accidentals (Eb major, not D# major), then take
+  // the 6th degree for the minor root's letter name (Eb major → C minor, not
+  // B#; G major → E minor, not Fb).
+  const majorRoot = scaleRootName(majorPc, MAJOR_SCALE_INTERVALS);
   const minorRoot = spellScale(majorRoot, MAJOR_SCALE_INTERVALS)[5];
-  const minorPc = NOTE_TO_PC[minorRoot];
+  const minorPc = parseNote(minorRoot).pc;
 
   return (
     <div className="mb-4">
       <RootSelect
         id={selectId}
-        value={majorRoot}
-        onChange={setMajorRoot}
+        value={selectedRoot}
+        onChange={setSelectedRoot}
         label="Major root"
       />
       <p className="mb-4 mt-2 text-sm text-fg-secondary">

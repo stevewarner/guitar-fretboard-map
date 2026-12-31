@@ -104,7 +104,7 @@ export default function MajorScaleLesson() {
       <RootPickerCharts
         defaultRoot="G"
         charts={SCALE_CHARTS}
-        caption="{root} major and {root} minor scales, same box position as the pentatonic pair. The 2 new notes are highlighted in red."
+        caption="{root} major and {root} minor scales, same box position as the pentatonic pair. The 2 new notes are highlighted in blue."
       />
     </>
   );

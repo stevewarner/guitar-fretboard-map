@@ -5,6 +5,7 @@ import {
   DEFAULT_DOT_COLOR,
   Fretboard,
   HIGHLIGHT_DOT_COLOR,
+  NECK_FRETS,
   NeckChart,
   Pattern,
 } from '@/components/FretboardChart';
@@ -26,7 +27,6 @@ const KEY_OF_C = 'C';
 // The C major scale, one octave, root to root, entirely on the 5th string
 // (fret 3 to fret 15), on a horizontal full neck. Tabs are one array per
 // string, low E first; the two roots get the lesson highlight.
-const SCALE_NECK_FRETS = 15;
 const SCALE_NECK_LAYERS = [
   {
     tab: [[], [5, 7, 8, 10, 12, 14], [], [], [], []],
@@ -75,10 +75,10 @@ export default async function DiatonicHarmonyLesson() {
           className="overflow-x-auto pb-2 sm:pb-0"
         >
           <NeckChart
-            numFrets={SCALE_NECK_FRETS}
+            numFrets={NECK_FRETS}
             layers={SCALE_NECK_LAYERS}
             title="C major scale on the 5th string, frets 3 to 15 — guitar fretboard diagram"
-            className="w-[760px] max-w-none sm:w-full sm:max-w-full"
+            className="w-[805px] max-w-none sm:w-full sm:max-w-full"
           />
         </div>
       </div>

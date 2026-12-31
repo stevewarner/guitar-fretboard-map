@@ -10,11 +10,12 @@ import {
   type ChartSource,
   type SpotlightShape,
 } from '@/components/FretboardChart';
-import { NOTE_TO_PC } from '@/app/utils/constants';
+import { parseNote } from '@/app/utils/noteSpelling';
 import {
   MAJOR_SCALE_INTERVALS,
   getModeIntervals,
   getDiatonicChords,
+  scaleRootName,
   deriveScaleRender,
   mergeScaleRenderShape,
 } from '@/modules/scale/utils/scaleUtils';
@@ -122,9 +123,10 @@ export function BluesModalInterchangeExplorer({
 }: {
   shapes: DbChordShape[];
 }) {
-  const [tonic, setTonic] = useState('A');
+  const [selectedRoot, setSelectedRoot] = useState('A');
   const selectId = useId();
-  const tonicPc = NOTE_TO_PC[tonic];
+  const tonicPc = parseNote(selectedRoot).pc;
+  const tonic = scaleRootName(tonicPc, MAJOR_SCALE_INTERVALS);
   // The chord roots (I, IV, V) are just scale degrees 1, 4, 5 of the
   // tonic's own major scale — reusing this instead of a raw pitch-class
   // lookup gives the correctly spelled letter name for every key, not just
@@ -133,7 +135,12 @@ export function BluesModalInterchangeExplorer({
 
   return (
     <div className="mb-4">
-      <RootSelect id={selectId} value={tonic} onChange={setTonic} label="Key" />
+      <RootSelect
+        id={selectId}
+        value={selectedRoot}
+        onChange={setSelectedRoot}
+        label="Key"
+      />
       <div className="mt-4 flex flex-col gap-8">
         {ROWS.map(
           ({
@@ -151,7 +158,7 @@ export function BluesModalInterchangeExplorer({
               modeDegree,
             );
             const chordRootNote = diatonic[chordDegreeIndex]?.rootNote ?? tonic;
-            const chordRootPc = NOTE_TO_PC[chordRootNote];
+            const chordRootPc = parseNote(chordRootNote).pc;
             const shape = shapes.find(
               (s) =>
                 s.quality_symbol === '7' &&

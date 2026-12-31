@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import {
   Fretboard,
+  NECK_FRETS,
   NeckChart,
   Pattern,
   scaleChartDefaultLayer,
@@ -27,8 +28,6 @@ import {
   computeScaleTab,
   type ScalePosition,
 } from '@/modules/scale/utils/scaleUtils';
-
-const NECK_FRETS = 15;
 
 interface ScaleViewerProps {
   modeIntervals: number[];
@@ -98,15 +97,13 @@ export function ScaleViewer({
   const finger = fingerLabel(position.rootFinger, position.rootString, rootPc);
   const positionPhrase = `${STRING_LABELS[position.rootString]}, ${finger === 'open' ? 'open position' : `played with ${finger}`}`;
 
-  // Full neck: every scale tone to the 15th fret, with this position (its
-  // dots, root included) drawn on top in the accent color. Frets above the
-  // neck view are dropped from the highlight rather than stretching the neck
-  // for a single high position.
+  // Full neck: every scale tone, with this position (its dots, root included)
+  // drawn on top in the accent color.
   const neckTab = computeScaleTab(modeIntervals, rootPc, 0, NECK_FRETS + 1);
   // layer.tab lists the root fret twice (scale tones + root overlay).
-  const positionTab = (layer.tab as number[][]).map((frets) =>
-    [...new Set(frets)].filter((fret) => fret <= NECK_FRETS),
-  );
+  const positionTab = (layer.tab as number[][]).map((frets) => [
+    ...new Set(frets),
+  ]);
   const neckTitle = `${scaleName} notes to the ${NECK_FRETS}th fret, root on ${positionPhrase} position highlighted`;
   const neck = (labelTab: (tab: number[][]) => string[][]) => (
     // Scrolls sideways on a phone rather than shrinking the dots, so it takes
@@ -129,7 +126,7 @@ export function ScaleViewer({
           },
         ]}
         title={neckTitle}
-        className="w-[760px] max-w-none sm:w-full sm:max-w-full"
+        className="w-[805px] max-w-none sm:w-full sm:max-w-full"
       />
     </div>
   );

@@ -57,7 +57,10 @@ export function RootPickerCharts({
       <div className="mt-4 flex flex-wrap gap-6">
         {charts.map((chart, i) => {
           const built = builtCharts[i];
-          const href = chart.href?.replace(/\{root\}/g, rootNote);
+          const href = chart.href?.replace(
+            /\{root\}/g,
+            encodeURIComponent(rootNote),
+          );
           const content = (
             <>
               {chart.label && (

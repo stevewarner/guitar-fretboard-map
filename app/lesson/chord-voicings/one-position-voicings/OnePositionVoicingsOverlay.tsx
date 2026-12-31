@@ -6,9 +6,9 @@ import {
   buildSpotlightShape,
   type SpotlightShape,
 } from '@/components/FretboardChart';
-import { NOTE_TO_PC, PC_TO_NOTE } from '@/app/utils/constants';
 import { transposeShape } from '@/modules/chordv2/utils/transposeShape';
 import type { DiatonicChord } from '@/modules/scale/utils/scaleUtils';
+import { describeVoicing } from './describeVoicing';
 import type { DegreeVoicing } from './OnePositionVoicingsExplorer';
 
 // Same merged-fretboard-plus-spotlight-legend pattern as four-note-voicings'
@@ -20,11 +20,15 @@ import type { DegreeVoicing } from './OnePositionVoicingsExplorer';
 function buildShapeLayer(
   chord: DiatonicChord,
   voicing: DegreeVoicing,
+  keyChords: DiatonicChord[],
   qualityIntervals: Record<string, number[]>,
 ): SpotlightShape | null {
-  const chordRootPc = NOTE_TO_PC[chord.rootNote];
-  const intervals = qualityIntervals[voicing.quality] ?? [0];
-  const bassPc = (chordRootPc + (intervals[voicing.inversion] ?? 0)) % 12;
+  const { chordRootPc, bassPc, label } = describeVoicing(
+    chord,
+    voicing,
+    keyChords,
+    qualityIntervals,
+  );
   const transposed = transposeShape(
     voicing.tab,
     voicing.bassString,
@@ -33,17 +37,14 @@ function buildShapeLayer(
   );
   if (!transposed) return null;
 
-  const label =
-    voicing.inversion > 0
-      ? `${chord.romanNumeral} – ${chord.name}/${PC_TO_NOTE[bassPc]}`
-      : `${chord.romanNumeral} – ${chord.name}`;
-
   return buildSpotlightShape(transposed.tab, chordRootPc, label);
 }
 
 interface OnePositionVoicingsOverlayProps {
   root: string;
   chords: DiatonicChord[];
+  // Every chord in the key, used to name a bass note.
+  keyChords: DiatonicChord[];
   voicings: Record<number, DegreeVoicing>;
   qualityIntervals: Record<string, number[]>;
 }
@@ -51,6 +52,7 @@ interface OnePositionVoicingsOverlayProps {
 export function OnePositionVoicingsOverlay({
   root,
   chords,
+  keyChords,
   voicings,
   qualityIntervals,
 }: OnePositionVoicingsOverlayProps) {
@@ -60,10 +62,10 @@ export function OnePositionVoicingsOverlay({
         .map((chord) => {
           const voicing = voicings[chord.degree];
           if (!voicing || !voicing.tab.length) return null;
-          return buildShapeLayer(chord, voicing, qualityIntervals);
+          return buildShapeLayer(chord, voicing, keyChords, qualityIntervals);
         })
         .filter((shape): shape is SpotlightShape => shape !== null),
-    [chords, voicings, qualityIntervals],
+    [chords, keyChords, voicings, qualityIntervals],
   );
 
   return (

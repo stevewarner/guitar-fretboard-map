@@ -3,12 +3,13 @@
 import { useId, useMemo, useState } from 'react';
 import { RootSelect } from '@/components/RootSelect';
 import { ChordCard } from '@/components/FretboardChart';
-import { NOTE_TO_PC, PC_TO_NOTE } from '@/app/utils/constants';
+import { parseNote } from '@/app/utils/noteSpelling';
 import {
   MAJOR_SCALE_INTERVALS,
   getDiatonicChords,
-  type DiatonicChord,
+  scaleRootName,
 } from '@/modules/scale/utils/scaleUtils';
+import { describeVoicing } from './describeVoicing';
 import { OnePositionVoicingsOverlay } from './OnePositionVoicingsOverlay';
 
 export interface DegreeVoicing {
@@ -19,24 +20,6 @@ export interface DegreeVoicing {
   bassString: number;
   bassFinger: number;
   tab: (number | 'x')[];
-}
-
-// Bass pc and card label share the same "which chord tone is in the bass"
-// math as VoicingInversionsExplorer: root position (inversion 0) always
-// resolves to the chord's own root, no branching needed.
-function describeVoicing(
-  chord: DiatonicChord,
-  voicing: DegreeVoicing,
-  qualityIntervals: Record<string, number[]>,
-) {
-  const chordRootPc = NOTE_TO_PC[chord.rootNote];
-  const intervals = qualityIntervals[voicing.quality] ?? [0];
-  const bassPc = (chordRootPc + (intervals[voicing.inversion] ?? 0)) % 12;
-  const label =
-    voicing.inversion > 0
-      ? `${chord.romanNumeral} – ${chord.name}/${PC_TO_NOTE[bassPc]}`
-      : `${chord.romanNumeral} – ${chord.name}`;
-  return { chordRootPc, bassPc, label };
 }
 
 interface OnePositionVoicingsExplorerProps {
@@ -63,9 +46,10 @@ export function OnePositionVoicingsExplorer({
 }: OnePositionVoicingsExplorerProps) {
   const [root, setRoot] = useState(defaultRoot);
   const selectId = useId();
+  const key = scaleRootName(parseNote(root).pc, MAJOR_SCALE_INTERVALS);
   const chords = useMemo(
-    () => getDiatonicChords(MAJOR_SCALE_INTERVALS, root) ?? [],
-    [root],
+    () => getDiatonicChords(MAJOR_SCALE_INTERVALS, key) ?? [],
+    [key],
   );
   const progressionChords = useMemo(
     () => chords.filter((chord) => cardVoicings[chord.degree]?.tab.length),
@@ -81,6 +65,7 @@ export function OnePositionVoicingsExplorer({
           const { bassPc, chordRootPc, label } = describeVoicing(
             chord,
             voicing,
+            chords,
             qualityIntervals,
           );
           return (
@@ -101,8 +86,9 @@ export function OnePositionVoicingsExplorer({
         })}
       </div>
       <OnePositionVoicingsOverlay
-        root={root}
+        root={key}
         chords={progressionChords}
+        keyChords={chords}
         voicings={overlayVoicings}
         qualityIntervals={qualityIntervals}
       />
