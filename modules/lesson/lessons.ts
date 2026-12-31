@@ -153,6 +153,13 @@ export const LESSON_PARTS: LessonPart[] = [
         description:
           "Uses a chord's own V7 to create motion toward it, borrowed briefly from outside the current key.",
       },
+      {
+        slug: 'slash-chords',
+        title: 'Slash Chords',
+        indexed: true,
+        description:
+          'Explains slash chords like C/G and D/F#: a chord with a bass note other than its root. Every inversion is a slash chord, but the bass note can also be a note outside the chord.',
+      },
     ],
   },
   {

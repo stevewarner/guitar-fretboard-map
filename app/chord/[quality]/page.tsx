@@ -197,7 +197,11 @@ function chordShapeLessons(
     if (family === 'Minor')
       lessons.push('learning-the-fretboard/minor-chord-shapes');
   }
-  if (hasInversions) lessons.push('chord-voicings/voicing-inversions');
+  if (hasInversions)
+    lessons.push(
+      'more-chords/slash-chords',
+      'chord-voicings/voicing-inversions',
+    );
   lessons.push(
     'learning-the-fretboard/position-playing',
     'learning-the-fretboard/scale-positions-full-neck',
