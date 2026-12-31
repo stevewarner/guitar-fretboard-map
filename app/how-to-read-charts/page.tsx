@@ -91,7 +91,7 @@ export default function HowToReadChartsPage() {
       <div className="mb-8 w-full">
         <AnnotatedFretboard
           numFrets={4}
-          title="C major chord — guitar fretboard diagram"
+          title="C major chord, guitar fretboard diagram"
           fingerLabels={OPEN_C_FINGER_LABELS}
           callouts={OPEN_C_CALLOUTS}
           padding={{ top: 32, left: 65, right: 60, bottom: 5 }}
@@ -103,15 +103,15 @@ export default function HowToReadChartsPage() {
       <h2 className="mb-2">The grid</h2>
       <ul className="mb-8 list-disc space-y-1 pl-5">
         <li>
-          The 6 vertical lines are the strings — thick low E on the left, thin
+          The 6 vertical lines are the strings: thick low E on the left, thin
           high e on the right, same as looking down at the neck while holding
           the guitar
         </li>
         <li>The horizontal lines are frets, with the nut at the top</li>
         <li>
           A label like &ldquo;5fr&rdquo; next to the top line means the diagram
-          starts at the 5th fret rather than the open string — the shape has
-          just moved further up the neck
+          starts at the 5th fret rather than the open string. The shape has just
+          moved further up the neck
         </li>
         <li>A dot on a string means play that note there</li>
       </ul>
@@ -119,7 +119,7 @@ export default function HowToReadChartsPage() {
       <h2 className="mb-2">Numbers on the dots</h2>
       <ul className="mb-8 list-disc space-y-1 pl-5">
         <li>
-          The number on a dot is an interval — its position in the scale — not a
+          The number on a dot is an interval, its position in the scale, not a
           fret number or a note name
         </li>
         <li>The root is always labeled 1</li>
@@ -129,7 +129,7 @@ export default function HowToReadChartsPage() {
         </li>
         <li>
           Because the labels are intervals, the exact same shape and numbering
-          work in any key — only the root note picked below changes
+          work in any key. Only the root note picked below changes
         </li>
       </ul>
 
@@ -137,7 +137,7 @@ export default function HowToReadChartsPage() {
       <ul className="mb-8 list-disc space-y-1 pl-5">
         <li>
           The small numbers down the left edge are a suggested left-hand
-          fingering — 1 through 4 — for that row of frets
+          fingering, 1 through 4, for that row of frets
         </li>
         <li>
           A blank row means a stretch: reach with the 1st or 4th finger beyond
