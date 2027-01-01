@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { Suspense, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from '@/components/Link';
 
 import {
@@ -306,23 +306,21 @@ export default async function ChordsV2({ searchParams }: Props) {
         description={DEFAULT_DESCRIPTION}
         count={{ value: qualities.length, label: 'qualities' }}
       />
-      <Suspense>
-        <FilteredChordShapesList
-          cards={cards}
-          showFretLabels={hasRoot}
-          linkRoot={hasRoot ? rootNote : undefined}
-          controls={
-            <PositionControls
-              allowAny
-              rootNote={rootNote}
-              rootPc={rootPc}
-              position={position}
-              disabledFingers={disabledFingers}
-              fingerZeroLabel={fingerZeroLabel}
-            />
-          }
-        />
-      </Suspense>
+      <FilteredChordShapesList
+        cards={cards}
+        showFretLabels={hasRoot}
+        linkRoot={hasRoot ? rootNote : undefined}
+        controls={
+          <PositionControls
+            allowAny
+            rootNote={rootNote}
+            rootPc={rootPc}
+            position={position}
+            disabledFingers={disabledFingers}
+            fingerZeroLabel={fingerZeroLabel}
+          />
+        }
+      />
     </div>
   );
 }
@@ -402,9 +400,7 @@ async function OpenChordsView() {
         description={OPEN_DESCRIPTION}
         count={{ value: cards.length, label: 'shapes' }}
       />
-      <Suspense>
-        <FilteredChordShapesList cards={cards} showFretLabels />
-      </Suspense>
+      <FilteredChordShapesList cards={cards} showFretLabels />
     </div>
   );
 }
@@ -464,9 +460,7 @@ async function SlashChordsView() {
           'chord-voicings/voicing-inversions',
         ]}
       >
-        <Suspense>
-          <FilteredChordShapesList cards={cards} showFretLabels />
-        </Suspense>
+        <FilteredChordShapesList cards={cards} showFretLabels />
       </PageSection>
     </div>
   );
