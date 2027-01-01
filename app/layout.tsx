@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/next';
 import '@/styles/globals.css';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -78,7 +77,6 @@ export default function RootLayout({
           <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8 sm:px-6">
             {children}
             <Analytics />
-            <SpeedInsights />
           </div>
         </main>
         <Footer />
