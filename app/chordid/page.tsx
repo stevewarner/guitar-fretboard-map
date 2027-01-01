@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { SectionLabel } from '@/components/SectionLabel';
 import { FreeformChordIdentifier } from '@/modules/chordid/FreeformChordIdentifier';
+import { FreeformChordIdentifierSkeleton } from '@/modules/chordid/FreeformChordIdentifierSkeleton';
 
 export const metadata = {
   title: 'What chord is this?',
@@ -21,9 +22,7 @@ export default function ChordIdPage() {
         notes against every quality in the library.
       </p>
       <div className="mt-8">
-        <Suspense
-          fallback={<p className="text-sm text-fg-secondary">Loading…</p>}
-        >
+        <Suspense fallback={<FreeformChordIdentifierSkeleton />}>
           <FreeformChordIdentifier />
         </Suspense>
       </div>
