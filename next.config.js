@@ -13,6 +13,18 @@ module.exports = {
   experimental: {
     agentUpgrade: 'security',
   },
+  async headers() {
+    return [
+      '/favicon.ico',
+      '/manifest.webmanifest',
+      '/apple-touch-icon.png',
+      '/web-app-manifest-192x192.png',
+      '/web-app-manifest-512x512.png',
+    ].map((source) => ({
+      source,
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
+    }));
+  },
   async redirects() {
     return [
       {
